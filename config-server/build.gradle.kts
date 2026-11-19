@@ -11,6 +11,8 @@ dependencyManagement {
     }
 }
 
+tasks.bootRun { workingDir = rootProject.projectDir }
+
 dependencies {
     implementation(libs.config.server)
     implementation(libs.spring.boot.actuator)

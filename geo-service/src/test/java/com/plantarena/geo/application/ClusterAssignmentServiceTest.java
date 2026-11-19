@@ -33,6 +33,7 @@ class ClusterAssignmentServiceTest {
                 new ClusterAssignment.Member(entry1, UUID.randomUUID(), 55.7558, 37.6173, 1L),
                 new ClusterAssignment.Member(entry2, UUID.randomUUID(), 55.7558, 37.6173, 2L),
                 new ClusterAssignment.Member(entry3, UUID.randomUUID(), 59.9375, 30.3086, 3L)))
+            .collectList()
             .as(StepVerifier::create)
             .assertNext(clusters -> {
                 org.assertj.core.api.Assertions.assertThat(clusters).hasSize(2);
@@ -58,13 +59,12 @@ class ClusterAssignmentServiceTest {
                 new ClusterAssignment.Member(UUID.randomUUID(), UUID.randomUUID(),
                     55.7558, 37.6173, 1L)))
             .as(StepVerifier::create)
-            .assertNext(clusters -> {
-                org.assertj.core.api.Assertions.assertThat(clusters).hasSize(1);
-                UUID snapshotId = clusters.getFirst().snapshotId();
+            .assertNext(cluster -> {
+                UUID snapshotId = cluster.snapshotId();
                 StepVerifier.create(snapshots.findById(snapshotId))
                     .assertNext(snapshot -> org.assertj.core.api.Assertions.assertThat(
                             snapshot.clusterKey())
-                        .isEqualTo(clusters.getFirst().clusterKey()))
+                        .isEqualTo(cluster.clusterKey()))
                     .verifyComplete();
             })
             .verifyComplete();

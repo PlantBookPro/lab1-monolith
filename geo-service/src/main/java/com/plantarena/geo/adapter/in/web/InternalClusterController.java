@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import reactor.core.publisher.Flux;
-import reactor.core.publisher.Mono;
 
 @RestController
 @RequestMapping("/internal/clusters")
@@ -24,7 +23,7 @@ public class InternalClusterController {
     private final ClusterAssignmentService service;
 
     @PostMapping("/assignments")
-    public Mono<List<ClusterAssignment.AssignedCluster>> assign(@RequestBody AssignmentRequest request) {
+    public Flux<ClusterAssignment.AssignedCluster> assign(@RequestBody AssignmentRequest request) {
         return service.assignClusters(request.epochId(), request.members());
     }
 

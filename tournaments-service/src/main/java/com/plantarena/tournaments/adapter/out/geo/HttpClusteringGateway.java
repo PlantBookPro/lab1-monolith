@@ -19,9 +19,10 @@ public class HttpClusteringGateway implements ClusteringGateway {
             .map(member -> new GeoClustersClient.MemberView(member.entryId(), member.userId(),
                 member.latitude(), member.longitude(), member.locationVersion()))
             .toList();
-        return geoClient.assign(new GeoClustersClient.AssignmentRequest(epochId, apiMembers)).stream()
+        return geoClient.assign(new GeoClustersClient.AssignmentRequest(epochId, apiMembers))
             .map(cluster -> new AssignedCluster(cluster.snapshotId(), cluster.clusterKey(),
                 cluster.entryIds()))
-            .toList();
+            .collectList()
+            .block();
     }
 }

@@ -61,6 +61,11 @@ ENV приоритетнее конфига с сервера. В Docker compose
 внутри сети (порт не публикуется); его БД создаёт
 `scripts/docker/init-databases.sql` при первом старте volume.
 
+Config Server читает `config-repo/<имя-сервиса>/application.yml` из
+внешнего каталога. Docker Compose монтирует его в режиме чтения.
+Для отдельного запуска можно задать `CONFIG_REPO_LOCATION` (например,
+`file:/srv/plantarena/config-repo`).
+
 ## Проверка
 
 ```bash

@@ -16,39 +16,36 @@ import reactor.core.publisher.Mono;
 
 @Service
 @RequiredArgsConstructor
-public class ClusterAssignmentService {
+public class ClusterAssignmentService implements ClusterAssignment {
 
     private final ClusterSnapshotRepository repository;
     private final ClusteringPolicy clusteringPolicy;
     private final Clock clock;
 
-    public Mono<List<ClusterAssignment.AssignedCluster>> assignClusters(UUID epochId,
-                                                                        List<ClusterAssignment.Member> members) {
+    @Override
+    public Flux<ClusterAssignment.AssignedCluster> assignClusters(UUID epochId,
+                                                                  List<ClusterAssignment.Member> members) {
         List<ClusterMember> domainMembers = members.stream()
             .map(m -> new ClusterMember(m.entryId(), m.userId(), m.latitude(), m.longitude(),
                 m.locationVersion()))
             .toList();
         return Mono.fromCallable(() -> clusteringPolicy.cluster(domainMembers))
-            .map(clusters -> toSnapshots(epochId, clusters))
-            .flatMap(snapshots -> Flux.fromIterable(snapshots)
-                .flatMap(repository::save)
-                .then(Mono.fromSupplier(() -> snapshots.stream()
-                    .map(snapshot -> new ClusterAssignment.AssignedCluster(
-                        snapshot.id(), snapshot.clusterKey(),
-                        snapshot.members().stream()
+            .flatMapMany(clusters -> toSnapshots(epochId, clusters)
+                .concatMap(snapshot -> repository.save(snapshot)
+                    .map(s -> new ClusterAssignment.AssignedCluster(
+                        s.id(), s.clusterKey(),
+                        s.members().stream()
                             .map(ClusterSnapshot.SnapshotMember::entryId)
-                            .toList()))
-                    .toList())));
+                            .toList()))));
     }
 
     public Flux<ClusterSnapshot> findByEpoch(UUID epochId) {
         return repository.findByEpochId(epochId);
     }
 
-    private List<ClusterSnapshot> toSnapshots(UUID epochId, Map<String, List<ClusterMember>> clusters) {
-        return clusters.entrySet().stream()
+    private Flux<ClusterSnapshot> toSnapshots(UUID epochId, Map<String, List<ClusterMember>> clusters) {
+        return Flux.fromIterable(clusters.entrySet())
             .map(entry -> ClusterSnapshot.fix(epochId, entry.getKey(),
-                clusteringPolicy.policyVersion(), entry.getValue(), clock.instant()))
-            .toList();
+                clusteringPolicy.policyVersion(), entry.getValue(), clock.instant()));
     }
 }

@@ -3,15 +3,16 @@ package com.plantarena.tournaments.api.client;
 import com.plantarena.tournaments.api.client.fallback.GeoClustersClientFallbackFactory;
 import java.util.List;
 import java.util.UUID;
-import org.springframework.cloud.openfeign.FeignClient;
+import reactivefeign.spring.config.ReactiveFeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import reactor.core.publisher.Flux;
 
-@FeignClient(name = "geo-service", fallbackFactory = GeoClustersClientFallbackFactory.class)
+@ReactiveFeignClient(name = "geo-service", fallbackFactory = GeoClustersClientFallbackFactory.class)
 public interface GeoClustersClient {
 
     @PostMapping("/internal/clusters/assignments")
-    List<AssignedClusterView> assign(@RequestBody AssignmentRequest request);
+    Flux<AssignedClusterView> assign(@RequestBody AssignmentRequest request);
 
     record AssignmentRequest(UUID epochId, List<MemberView> members) {}
 

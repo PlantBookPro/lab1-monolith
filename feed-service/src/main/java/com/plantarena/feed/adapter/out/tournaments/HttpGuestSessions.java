@@ -17,7 +17,9 @@ public class HttpGuestSessions implements GuestSessions {
     @Override
     public Optional<UUID> activeSessionId(String rawToken) {
         try {
-            return Optional.of(tournamentsClient.activeSession(rawToken).sessionId());
+            return tournamentsClient.activeSession(rawToken)
+                .map(TournamentsDirectoryClient.ActiveSessionResponse::sessionId)
+                .blockOptional();
         } catch (FeignException.NotFound e) {
             return Optional.empty();
         }

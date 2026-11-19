@@ -26,9 +26,8 @@ services:
   config-server:
     build: { context: ., dockerfile: config-server/Dockerfile }
     ports: ["8888:8888"]
-    depends_on:
-      eureka-server:
-        condition: service_healthy
+    volumes:
+      - ./config-repo:/app/config-repo:ro
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:8888/actuator/health"]
       interval: 10s

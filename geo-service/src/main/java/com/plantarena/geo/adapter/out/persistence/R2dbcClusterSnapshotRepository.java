@@ -3,7 +3,11 @@ package com.plantarena.geo.adapter.out.persistence;
 import com.plantarena.geo.domain.ClusterSnapshot;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
-import org.springframework.r2dbc.core.DatabaseClient;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.r2dbc.core.R2dbcEntityTemplate;
+import org.springframework.data.relational.core.mapping.Table;
+import org.springframework.data.relational.core.query.Criteria;
+import org.springframework.data.relational.core.query.Query;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 import reactor.core.publisher.Flux;
@@ -14,62 +18,46 @@ import reactor.core.publisher.Mono;
 public class R2dbcClusterSnapshotRepository implements com.plantarena.geo.domain.ClusterSnapshotRepository {
 
     private final ClusterSnapshotRowRepository snapshotRows;
-    private final DatabaseClient databaseClient;
+    private final R2dbcEntityTemplate entityTemplate;
 
     @Override
     @Transactional
     public Mono<ClusterSnapshot> save(ClusterSnapshot snapshot) {
-        return snapshotRows.insert(snapshot.id(), snapshot.epochId(), snapshot.clusterKey(),
-                snapshot.policyVersion(), snapshot.createdAt())
-            .then(deleteMembers(snapshot.id()))
+        return snapshotRows.save(new ClusterSnapshotRow(snapshot.id(), snapshot.epochId(),
+                snapshot.clusterKey(), snapshot.policyVersion(), snapshot.createdAt()))
             .then(insertMembers(snapshot))
             .thenReturn(snapshot);
     }
 
     @Override
     public Flux<ClusterSnapshot> findByEpochId(UUID epochId) {
-        return snapshotRows.findByEpochId(epochId)
+        return snapshotRows.findByEpochIdOrderByClusterKeyAsc(epochId)
             .flatMapSequential(this::loadWithMembers);
     }
 
     @Override
     public Mono<ClusterSnapshot> findById(UUID id) {
-        return snapshotRows.findRowById(id).flatMap(this::loadWithMembers);
-    }
-
-    private Mono<Void> deleteMembers(UUID snapshotId) {
-        return databaseClient.sql("DELETE FROM geo.cluster_member WHERE snapshot_id = :snapshotId")
-            .bind("snapshotId", snapshotId)
-            .then();
+        return snapshotRows.findById(id).flatMap(this::loadWithMembers);
     }
 
     private Mono<Void> insertMembers(ClusterSnapshot snapshot) {
         return Flux.fromIterable(snapshot.members())
-            .flatMap(m -> databaseClient.sql("""
-                    INSERT INTO geo.cluster_member (snapshot_id, user_id, entry_id, location_version)
-                    VALUES (:snapshotId, :userId, :entryId, :locationVersion)
-                    """)
-                .bind("snapshotId", snapshot.id())
-                .bind("userId", m.userId())
-                .bind("entryId", m.entryId())
-                .bind("locationVersion", m.locationVersion())
-                .then())
+            .concatMap(member -> entityTemplate.insert(new ClusterMemberRow(
+                snapshot.id(), member.userId(), member.entryId(), member.locationVersion())))
             .then();
     }
 
     private Mono<ClusterSnapshot> loadWithMembers(ClusterSnapshotRow row) {
-        return databaseClient.sql("""
-                SELECT user_id, entry_id, location_version
-                FROM geo.cluster_member WHERE snapshot_id = :snapshotId
-                ORDER BY entry_id ASC
-                """)
-            .bind("snapshotId", row.id())
-            .map((r, md) -> new ClusterSnapshot.SnapshotMember(
-                r.get("user_id", UUID.class), r.get("entry_id", UUID.class),
-                r.get("location_version", Long.class)))
-            .all()
+        Query query = Query.query(Criteria.where("snapshotId").is(row.id()))
+            .sort(Sort.by("entryId"));
+        return entityTemplate.select(query, ClusterMemberRow.class)
+            .map(member -> new ClusterSnapshot.SnapshotMember(
+                member.userId(), member.entryId(), member.locationVersion()))
             .collectList()
             .map(members -> ClusterSnapshot.restore(row.id(), row.epochId(), row.clusterKey(),
                 row.policyVersion(), members, row.createdAt()));
     }
+
+    @Table(name = "cluster_member", schema = "geo")
+    private record ClusterMemberRow(UUID snapshotId, UUID userId, UUID entryId, long locationVersion) {}
 }

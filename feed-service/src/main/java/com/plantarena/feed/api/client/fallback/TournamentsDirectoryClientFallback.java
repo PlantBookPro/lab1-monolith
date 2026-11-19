@@ -2,25 +2,26 @@ package com.plantarena.feed.api.client.fallback;
 
 import com.plantarena.feed.api.client.TournamentsDirectoryClient;
 import com.plantarena.feed.application.DependencyUnavailableException;
-import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
 @Component
 public class TournamentsDirectoryClientFallback implements TournamentsDirectoryClient {
 
     @Override
-    public Set<UUID> votedEntryIds(String subjectKey) {
-        throw new DependencyUnavailableException("tournaments-service", null);
+    public Flux<UUID> votedEntryIds(String subjectKey) {
+        return Flux.error(new DependencyUnavailableException("tournaments-service", null));
     }
 
     @Override
-    public Set<UUID> participatedTournamentIds(UUID userId) {
-        throw new DependencyUnavailableException("tournaments-service", null);
+    public Flux<UUID> participatedTournamentIds(UUID userId) {
+        return Flux.error(new DependencyUnavailableException("tournaments-service", null));
     }
 
     @Override
-    public ActiveSessionResponse activeSession(String rawToken) {
-        throw new DependencyUnavailableException("tournaments-service", null);
+    public Mono<ActiveSessionResponse> activeSession(String rawToken) {
+        return Mono.error(new DependencyUnavailableException("tournaments-service", null));
     }
 }
