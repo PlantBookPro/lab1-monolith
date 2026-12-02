@@ -8,6 +8,7 @@ onnxruntime = "1.20.0"
 [libraries]
 spring-boot-webmvc = { module = "org.springframework.boot:spring-boot-starter-webmvc" }
 spring-boot-webflux = { module = "org.springframework.boot:spring-boot-starter-webflux" }
+spring-boot-webclient = { module = "org.springframework.boot:spring-boot-starter-webclient" }
 spring-boot-jdbc = { module = "org.springframework.boot:spring-boot-starter-jdbc" }
 spring-boot-jpa = { module = "org.springframework.boot:spring-boot-starter-data-jpa" }
 spring-boot-r2dbc = { module = "org.springframework.boot:spring-boot-starter-data-r2dbc" }

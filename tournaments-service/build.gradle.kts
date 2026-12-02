@@ -8,6 +8,7 @@ dependencies {
     implementation(project(":shared-lib"))
     implementation(project(":shared-webflux"))
     implementation(libs.spring.boot.webflux)
+    implementation(libs.spring.boot.webclient)
     implementation(libs.spring.boot.jpa)
     implementation(libs.spring.boot.jdbc)
     implementation(libs.spring.boot.validation)

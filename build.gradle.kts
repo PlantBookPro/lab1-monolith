@@ -8,7 +8,6 @@ plugins {
 allprojects {
     group = "com.plantarena"
     version = "0.2.0-SNAPSHOT"
-    repositories { mavenCentral() }
 }
 
 subprojects {

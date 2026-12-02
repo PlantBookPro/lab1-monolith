@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./mvnw *)",
+      "Agent(Explore)",
+      "Bash(do *)",
+      "Bash(done)",
+      "Bash(mvn *)",
+      "Bash(/users/ki.a.kuznetsov/.gradle/wrapper/dists/gradle-9.4.0-bin/1ypt8yfl4j64vjhrvt5twv67b/gradle-9.4.0/bin/gradle *)"
+    ]
+  },
+  "$version": 4
+}
