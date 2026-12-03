@@ -15,7 +15,7 @@
       },
       {
         "name": "X-Demo-User-Id",
-        "value": "{{organizerUserId}}",
+        "value": "{{moderatorUserId}}",
         "description": "UUID of an existing active user; role is loaded from the database"
       }
     ],
@@ -49,7 +49,7 @@
           },
           {
             "name": "X-Demo-User-Id",
-            "value": "{{organizerUserId}}",
+            "value": "{{moderatorUserId}}",
             "description": "UUID of an existing active user; role is loaded from the database"
           }
         ],

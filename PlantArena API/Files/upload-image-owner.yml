@@ -15,7 +15,7 @@
       },
       {
         "name": "X-Demo-User-Id",
-        "value": "{{ownerUserId}}",
+        "value": "{{userId}}",
         "description": "UUID of an existing active user; role is loaded from the database"
       },
       {
@@ -60,7 +60,7 @@
           },
           {
             "name": "X-Demo-User-Id",
-            "value": "{{ownerUserId}}",
+            "value": "{{userId}}",
             "description": "UUID of an existing active user; role is loaded from the database"
           },
           {
@@ -95,7 +95,7 @@
         ],
         "body": {
           "type": "json",
-          "data": "{\n  \"id\": \"{{fileId}}\",\n  \"ownerId\": \"{{ownerUserId}}\",\n  \"mimeType\": \"image/jpeg\",\n  \"byteSize\": 12345,\n  \"width\": 640,\n  \"height\": 480,\n  \"createdAt\": \"2026-10-08T12:00:00Z\"\n}"
+          "data": "{\n  \"id\": \"{{assetId}}\",\n  \"ownerId\": \"{{userId}}\",\n  \"mimeType\": \"image/jpeg\",\n  \"byteSize\": 12345,\n  \"width\": 640,\n  \"height\": 480,\n  \"createdAt\": \"2026-10-08T12:00:00Z\"\n}"
         }
       }
     }

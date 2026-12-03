@@ -13,6 +13,7 @@ import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -45,7 +46,7 @@ public class JdbcModerationJobRepository implements ModerationJobRepository {
                     started_at = :startedAt,
                     completed_at = :completedAt,
                     version = version + 1
-                WHERE id = :id
+                WHERE id = :id AND version = :version
                 """)
             .param("status", job.status().name())
             .param("attempts", job.attempts())
@@ -56,15 +57,20 @@ public class JdbcModerationJobRepository implements ModerationJobRepository {
             .param("startedAt", toTimestamp(job.startedAt()))
             .param("completedAt", toTimestamp(job.completedAt()))
             .param("id", job.id())
+            .param("version", job.version())
             .update();
         if (updated == 0) {
-            jdbcClient.sql("""
+            if (job.version() != 0) {
+                throw staleJob(job);
+            }
+            int inserted = jdbcClient.sql("""
                     INSERT INTO moderation.moderation_job (id, plant_id, asset_id, status,
                         attempts, next_attempt_at, model_version, confidence, reason_code,
                         started_at, completed_at, created_at, version)
                     VALUES (:id, :plantId, :assetId, :status, :attempts, :nextAttemptAt,
                         :modelVersion, :confidence, :reasonCode, :startedAt, :completedAt,
                         :createdAt, 0)
+                    ON CONFLICT (id) DO NOTHING
                     """)
                 .param("id", job.id())
                 .param("plantId", job.plantId())
@@ -79,8 +85,16 @@ public class JdbcModerationJobRepository implements ModerationJobRepository {
                 .param("completedAt", toTimestamp(job.completedAt()))
                 .param("createdAt", toTimestamp(job.createdAt()))
                 .update();
+            if (inserted == 0) {
+                throw staleJob(job);
+            }
         }
         return findById(job.id()).orElseThrow();
+    }
+
+    private static OptimisticLockingFailureException staleJob(ModerationJob job) {
+        return new OptimisticLockingFailureException(
+            "Задание модерации уже изменено: " + job.id() + ", version=" + job.version());
     }
 
     @Override

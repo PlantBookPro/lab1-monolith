@@ -45,9 +45,9 @@ public class SubmitGlobalEntryService implements SubmitGlobalEntryUseCase {
             throw new ActiveGlobalEntryExistsException(
                 "У пользователя уже есть активное глобальное участие (допущение 5)");
         }
-        return transactionTemplate.execute(status -> {
+        return PlantReservationTransaction.execute(transactionTemplate, eligibility, reservation -> {
             UUID idempotencyKey = UUID.randomUUID();
-            UUID reservationId = eligibility.reserve(actor.userId(), plantId, idempotencyKey);
+            UUID reservationId = reservation.reserve(actor.userId(), plantId, idempotencyKey);
             TournamentEntry entry = TournamentEntry.queueForGlobal(GlobalCompetitionId.VALUE,
                 actor.userId(), plantId, reservationId, clock.instant());
             entries.save(entry);

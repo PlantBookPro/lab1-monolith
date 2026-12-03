@@ -40,7 +40,10 @@ graph TD
 
 Gateway маршрутизирует `/api/v1/**` по префиксам путей (tournaments, feed,
 plants, media, identity) на `lb://<service>` через Eureka; прямые маршруты
-`/<service>/**` со `StripPrefix=1` — для Swagger UI и отладки. Конфигурация:
+`/<service>/swagger-ui/**`, `/<service>/v3/api-docs/**` и ресурсы Swagger
+со `StripPrefix=1` — для документации. Автоматические discovery-маршруты
+отключены; внутренние API через gateway недоступны. Запросы с сегментами
+`.`/`..` отклоняются до маршрутизации. Конфигурация:
 `api-gateway/src/main/resources/application.yml`.
 
 ## Граф зависимостей Feign (направление вызовов)

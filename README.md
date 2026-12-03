@@ -39,6 +39,10 @@ gateway и 7 сервисов. Gateway: http://localhost:8080.
 Порты сервисов: identity 8081, media 8082, plants 8083, moderation 8084,
 geo 8085, tournaments 8086, feed 8087 (полная таблица — `docs/architecture.md`).
 
+В Compose tournaments-service запускается с профилем `dev`: demo jobs доступны
+модератору и администратору. Отладочные порты сервисов, Eureka и Config Server
+привязаны к `127.0.0.1`; публичный вход — gateway на `:8080`.
+
 ENV (см. `.env.example`): `DB_USERNAME`/`DB_PASSWORD`, `BOOTSTRAP_ADMIN_*`
 (bootstrap-админ identity), `FEED_CURSOR_SECRET` (HMAC-курсор ленты).
 

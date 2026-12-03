@@ -15,7 +15,7 @@
       },
       {
         "name": "X-Demo-User-Id",
-        "value": "{{organizerUserId}}",
+        "value": "{{moderatorUserId}}",
         "description": "UUID of an existing active user; role is loaded from the database"
       }
     ],
@@ -70,7 +70,7 @@
           },
           {
             "name": "X-Demo-User-Id",
-            "value": "{{organizerUserId}}",
+            "value": "{{moderatorUserId}}",
             "description": "UUID of an existing active user; role is loaded from the database"
           }
         ],
@@ -119,7 +119,7 @@
         ],
         "body": {
           "type": "json",
-          "data": "{\n  \"windowId\": \"{{windowId}}\",\n  \"sequence\": 1,\n  \"status\": \"OPEN\",\n  \"closesAt\": \"2026-10-09T12:00:00Z\",\n  \"items\": [\n    {\n      \"position\": 1,\n      \"entryId\": \"{{entryId}}\",\n      \"userId\": \"{{participantUserId}}\",\n      \"score\": 3,\n      \"result\": null\n    }\n  ]\n}"
+          "data": "{\n  \"windowId\": \"{{windowId}}\",\n  \"sequence\": 1,\n  \"status\": \"OPEN\",\n  \"closesAt\": \"2026-10-09T12:00:00Z\",\n  \"items\": [\n    {\n      \"position\": 1,\n      \"entryId\": \"{{entryId}}\",\n      \"userId\": \"{{userId}}\",\n      \"score\": 3,\n      \"result\": \"ACTIVE\"\n    }\n  ]\n}"
         }
       }
     }

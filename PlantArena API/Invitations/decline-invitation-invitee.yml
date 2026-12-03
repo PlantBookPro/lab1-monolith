@@ -15,7 +15,7 @@
       },
       {
         "name": "X-Demo-User-Id",
-        "value": "{{invitedUserId}}",
+        "value": "{{userId}}",
         "description": "UUID of an existing active user; role is loaded from the database"
       }
     ],
@@ -49,7 +49,7 @@
           },
           {
             "name": "X-Demo-User-Id",
-            "value": "{{invitedUserId}}",
+            "value": "{{userId}}",
             "description": "UUID of an existing active user; role is loaded from the database"
           }
         ],
@@ -73,7 +73,7 @@
         ],
         "body": {
           "type": "json",
-          "data": "{\n  \"id\": \"{{invitationId}}\",\n  \"tournamentId\": \"{{tournamentId}}\",\n  \"userId\": \"{{invitedUserId}}\",\n  \"status\": \"INVITED\",\n  \"invitedAt\": \"2026-10-08T12:00:00Z\",\n  \"respondedAt\": null,\n  \"submittedPlantId\": null\n}"
+          "data": "{\n  \"id\": \"{{invitationId}}\",\n  \"tournamentId\": \"{{tournamentId}}\",\n  \"userId\": \"{{userId}}\",\n  \"status\": \"DECLINED\",\n  \"invitedAt\": \"2026-10-08T12:00:00Z\",\n  \"respondedAt\": \"2026-10-08T12:01:00Z\",\n  \"submittedPlantId\": null\n}"
         }
       }
     }

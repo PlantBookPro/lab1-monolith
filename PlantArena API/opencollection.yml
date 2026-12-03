@@ -20,19 +20,16 @@ request:
     - name: baseUrl
       value: http://localhost:8080
       description: API origin
-    - name: demoUserId
-      value: ""
-      description: Optional development identity UUID
-    - name: userUserId
+    - name: userId
       value: e73c5b4b-9bbc-4a8f-bc97-73fdb35f6c6e
-      description: user 1 id
-    - name: userUserId
+      description: user 1 UUID
+    - name: userId
       value: a0a9f301-f76b-44ec-bdc0-af9c7ba7e016
-      description: user 2 id
+      description: user 2 UUID
       disabled: true
-    - name: userUserId
+    - name: userId
       value: ac98cafb-f02b-4dba-84cd-895bbb9215b0
-      description: user 3 id
+      description: user 3 UUID
       disabled: true
     - name: moderatorUserId
       value: ""
@@ -40,66 +37,9 @@ request:
     - name: adminUserId
       value: 02d6f959-4ab2-457a-ace4-38f949459665
       description: Bootstrap admin UUID (select from DB by BOOTSTRAP_ADMIN_EMAIL)
-    - name: organizerUserId
-      value: ""
-      description: Tournament organizer UUID (the demo moderator)
-    - name: participantUserId
-      value: ""
-      description: user 1 id as voter/participant
-    - name: participantUserId
-      value: ""
-      description: user 2 id as voter/participant
-      disabled: true
-    - name: participantUserId
-      value: ""
-      description: user 3 id as voter/participant
-      disabled: true
-    - name: invitedUserId
-      value: ""
-      description: user 1 id accepting an invitation
-    - name: invitedUserId
-      value: ""
-      description: user 2 id accepting an invitation
-      disabled: true
-    - name: invitedUserId
-      value: ""
-      description: user 3 id accepting an invitation
-      disabled: true
-    - name: ownerUserId
-      value: ""
-      description: user 1 id as resource owner (upload/submit plant)
-    - name: ownerUserId
-      value: ""
-      description: user 2 id as resource owner (upload/submit plant)
-      disabled: true
-    - name: ownerUserId
-      value: ""
-      description: user 3 id as resource owner (upload/submit plant)
-      disabled: true
-    - name: targetUserId
-      value: ""
-      description: moderator id (grant moderator role)
-    - name: targetUserId
-      value: ""
-      description: user 1 id (invite to tournament)
-      disabled: true
-    - name: targetUserId
-      value: ""
-      description: user 2 id (invite to tournament)
-      disabled: true
-    - name: targetUserId
-      value: ""
-      description: user 3 id (invite to tournament)
-      disabled: true
     - name: guestToken
       value: ""
       description: Guest session token from POST /api/v1/guest-sessions
-    - name: userId
-      value: ""
-      description: User UUID
-    - name: fileId
-      value: ""
-      description: Media asset UUID
     - name: assetId
       value: ""
       description: user 1 plant image asset id
@@ -282,6 +222,15 @@ request:
       value: /Users/vovabag/Downloads/pics/6.jpg
       description: user 3 image — global tournament plant
       disabled: true
+    - name: epochId
+      value: ""
+      description: Global qualification epoch UUID
+    - name: globalEpochDurationSeconds
+      value: "86400"
+      description: Configured global qualification epoch duration in response examples
+    - name: globalFinalWindowDurationSeconds
+      value: "21600"
+      description: Configured global final window duration in response examples
     - name: totalCount
       value: "1"
       description: Illustrative list response count

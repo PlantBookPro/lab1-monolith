@@ -27,7 +27,7 @@
     "params": [
       {
         "name": "id",
-        "value": "{{targetUserId}}",
+        "value": "{{userId}}",
         "type": "path",
         "description": "id path identifier"
       }
@@ -70,7 +70,7 @@
         "params": [
           {
             "name": "id",
-            "value": "{{targetUserId}}",
+            "value": "{{userId}}",
             "type": "path",
             "description": "id path identifier"
           }
@@ -91,7 +91,7 @@
         ],
         "body": {
           "type": "json",
-          "data": "{\n  \"id\": \"{{targetUserId}}\",\n  \"email\": \"{{newUserEmail}}\",\n  \"displayName\": \"{{newUserDisplayName}}\",\n  \"roles\": [\n    \"USER\"\n  ],\n  \"status\": \"ACTIVE\",\n  \"latitude\": 55.75,\n  \"longitude\": 37.62\n}"
+          "data": "{\n  \"id\": \"{{userId}}\",\n  \"email\": \"{{newUserEmail}}\",\n  \"displayName\": \"{{newUserDisplayName}}\",\n  \"roles\": [\n    \"USER\"\n  ],\n  \"status\": \"ACTIVE\",\n  \"latitude\": 55.75,\n  \"longitude\": 37.62\n}"
         }
       }
     }

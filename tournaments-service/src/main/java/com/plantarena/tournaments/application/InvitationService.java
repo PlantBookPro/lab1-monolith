@@ -25,6 +25,7 @@ import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 
 @Service
@@ -40,6 +41,7 @@ public class InvitationService implements InviteUserUseCase, RevokeInvitationUse
     private final TournamentsAccessPolicy accessPolicy;
     private final IntegrationEventPublisher eventPublisher;
     private final Clock clock;
+    private final TransactionTemplate transactionTemplate;
 
     @Override
     @Transactional
@@ -86,8 +88,13 @@ public class InvitationService implements InviteUserUseCase, RevokeInvitationUse
     }
 
     @Override
-    @Transactional
     public InvitationData accept(CurrentActor actor, UUID invitationId, UUID plantId) {
+        return PlantReservationTransaction.execute(transactionTemplate, eligibility,
+            reservation -> acceptInTransaction(actor, invitationId, plantId, reservation));
+    }
+
+    private InvitationData acceptInTransaction(CurrentActor actor, UUID invitationId, UUID plantId,
+                                               PlantReservationTransaction reservation) {
         accessPolicy.requireIdentified(actor);
         Invitation invitation = findInvitation(invitationId);
         accessPolicy.requireAddressee(actor, invitation);
@@ -111,7 +118,7 @@ public class InvitationService implements InviteUserUseCase, RevokeInvitationUse
         PlantDirectoryGateway.PlantSnapshot plant = plantDirectory.findById(plantId)
             .orElseThrow(() -> new InvitedPlantNotFoundException("Растение не найдено: " + plantId));
         UUID submissionKey = UUID.randomUUID(); 
-        UUID reservationId = eligibility.reserve(actor.userId(), plantId, submissionKey);
+        UUID reservationId = reservation.reserve(actor.userId(), plantId, submissionKey);
         invitation.accept(plantId, reservationId, submissionKey, plant.approved(),
             clock.instant());
         return TournamentAssembler.toData(invitations.save(invitation));

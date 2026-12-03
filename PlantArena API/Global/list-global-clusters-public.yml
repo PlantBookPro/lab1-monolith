@@ -15,7 +15,7 @@
       },
       {
         "name": "X-Demo-User-Id",
-        "value": "{{demoUserId}}",
+        "value": "{{userId}}",
         "description": "Optional dev/test demo identity; roles are resolved from the database",
         "disabled": true
       }
@@ -58,7 +58,7 @@
           },
           {
             "name": "X-Demo-User-Id",
-            "value": "{{demoUserId}}",
+            "value": "{{userId}}",
             "description": "Optional dev/test demo identity; roles are resolved from the database",
             "disabled": true
           }
