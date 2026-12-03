@@ -11,13 +11,15 @@ import reactor.util.context.Context;
 @Component
 public class ActorContextWebFilter implements WebFilter, Ordered {
 
-    public static final String DEMO_USER_ID_HEADER = "X-Demo-User-Id";
-    public static final String ACTOR_ID_CONTEXT_KEY = "plantarena.actorId";
+    static final String AUTHORIZATION_CONTEXT_KEY = "plantarena.authorization";
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, WebFilterChain chain) {
-        String header = exchange.getRequest().getHeaders().getFirst(DEMO_USER_ID_HEADER);
-        Context context = Context.of(ACTOR_ID_CONTEXT_KEY, header == null ? "" : header.trim());
+        String authorization = exchange.getRequest().getHeaders().getFirst("Authorization");
+        Context context = Context.empty();
+        if (authorization != null) {
+            context = context.put(AUTHORIZATION_CONTEXT_KEY, authorization);
+        }
         return chain.filter(exchange).contextWrite(context);
     }
 

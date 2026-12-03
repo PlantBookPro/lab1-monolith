@@ -1,4 +1,4 @@
-# Plant Arena — Лабораторная №2 (микросервисы)
+# Plant Arena — Лабораторная №3 (JWT и роли)
 
 Турниры растений: профили, загрузка изображений с автоматической модерацией
 (ONNX), закрытые турниры с приглашениями, постоянный глобальный турнир с
@@ -7,7 +7,7 @@
 Монолит лабы №1 разрезан на 7 сервисов по bounded contexts + инфраструктура
 (Eureka, Config Server, Gateway). Публичный API не изменился: те же
 `/api/v1/**` через gateway на `:8080` — Bruno-коллекция `PlantArena API`
-работает без изменений.
+документирует маршруты лабораторной №2.
 
 - Требования: `docs/requirements.md`; задание лабы №1: `docs/assignment-lab1.md`
 - Архитектура лабы №2: `docs/architecture.md` (диаграммы, порты, события)
@@ -33,7 +33,7 @@ gateway и 7 сервисов. Gateway: http://localhost:8080.
 | API (gateway) | http://localhost:8080/api/v1/** |
 | Eureka | http://localhost:8761 |
 | Config Server | http://localhost:8888 |
-| Swagger UI (по сервису) | http://localhost:8081..8087/swagger-ui/index.html |
+| Swagger UI при локальном запуске сервиса | http://localhost:8081..8087/swagger-ui/index.html |
 | Actuator health | http://localhost:8080/actuator/health (gateway), аналогично на портах сервисов |
 
 Порты сервисов: identity 8081, media 8082, plants 8083, moderation 8084,
@@ -81,17 +81,29 @@ CI (`.github/workflows/ci.yml`): `./gradlew build` на ubuntu-latest
 
 Пошаговые сценарии через Swagger UI: [`docs/demo/scenarios.md`](docs/demo/scenarios.md);
 демо закрытого турнира через Bruno: [`docs/demo/bruno-demo.md`](docs/demo/bruno-demo.md)
-(коллекция работает против `:8080` без изменений — gateway сохраняет пути).
+(для запросов лабораторной №3 нужен Bearer-токен).
 
-## Демо-идентификация (ADR-005/016)
+## Вход и роли (лабораторная №3)
 
-В профилях `dev`/`test` пользователь передаётся заголовком `X-Demo-User-Id: <UUID>`.
-Отсутствие заголовка = гость; неизвестный/деактивированный ID — 401; роли
-всегда из БД identity (каждый сервис разрешает актёра через Feign — ADR-016).
-Гостевые сессии: `POST /api/v1/guest-sessions` (публично) выдаёт токен один
-раз; передаётся заголовком `X-Guest-Token`. Bootstrap-админ:
-`BOOTSTRAP_ADMIN_EMAIL` + `BOOTSTRAP_ADMIN_PASSWORD` (ENV), повторный запуск
-дубликат не создаёт.
+Перед запуском задайте в `.env` общий `JWT_SECRET` (например, значение из
+`openssl rand -hex 32`), а также `BOOTSTRAP_ADMIN_EMAIL` и
+`BOOTSTRAP_ADMIN_PASSWORD` для первого супервайзера. При запуске сервисов
+из IDE передайте тот же `JWT_SECRET` каждому сервису.
+
+`POST /api/v1/auth/login` принимает JSON с полями `email` и `password` и
+возвращает `accessToken` на 15 минут. Передавайте токен в заголовке
+`Authorization: Bearer <accessToken>`. Неверные учётные данные дают 401.
+Роли и статус аккаунта читаются из identity при каждом разрешении пользователя.
+
+- `ADMIN` (супервайзер) создаёт пользователей через `POST /api/v1/users`,
+  назначает модераторов и деактивирует аккаунты.
+- `MODERATOR` может читать список пользователей и организовывать турниры.
+- `USER` управляет своим профилем, загружает растения и участвует в турнирах.
+- Гостевые сценарии продолжают использовать `X-Guest-Token`.
+
+Пароли хранятся как BCrypt-хэши. Ответы профиля и создания пользователя
+не содержат пароль или хэш. Демо-коллекция и сценарии лабы №2 используют
+устаревший заголовок. Для запросов лабы №3 используйте Bearer-токен.
 
 ## Файлы (media)
 

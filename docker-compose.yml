@@ -52,12 +52,13 @@ services:
 
   identity-service:
     build: { context: ., dockerfile: identity-service/Dockerfile }
-    ports: ["8081:8081"]
-    environment: &service-env
-      SPRING_CONFIG_IMPORT: configserver:http://config-server:8888
-      EUREKA_URL: http://eureka-server:8761/eureka
-      DB_USERNAME: ${DB_USERNAME:-postgres}
-      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+    environment:
+      <<: &service-env
+        SPRING_CONFIG_IMPORT: configserver:http://config-server:8888
+        EUREKA_URL: http://eureka-server:8761/eureka
+        DB_USERNAME: ${DB_USERNAME:-postgres}
+        DB_PASSWORD: ${DB_PASSWORD:-postgres}
+        JWT_SECRET: ${JWT_SECRET:-}
       BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-}
       BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
       BOOTSTRAP_ADMIN_DISPLAY_NAME: ${BOOTSTRAP_ADMIN_DISPLAY_NAME:-Admin}
@@ -71,7 +72,6 @@ services:
 
   media-service:
     build: { context: ., dockerfile: media-service/Dockerfile }
-    ports: ["8082:8082"]
     environment:
       <<: *service-env
     volumes:
@@ -83,7 +83,6 @@ services:
 
   plants-service:
     build: { context: ., dockerfile: plants-service/Dockerfile }
-    ports: ["8083:8083"]
     environment:
       <<: *service-env
     depends_on:
@@ -93,7 +92,6 @@ services:
 
   moderation-service:
     build: { context: ., dockerfile: moderation-service/Dockerfile }
-    ports: ["8084:8084"]
     environment:
       <<: *service-env
     depends_on:
@@ -103,7 +101,6 @@ services:
 
   geo-service:
     build: { context: ., dockerfile: geo-service/Dockerfile }
-    ports: ["8085:8085"]
     environment:
       <<: *service-env
     depends_on:
@@ -113,7 +110,6 @@ services:
 
   tournaments-service:
     build: { context: ., dockerfile: tournaments-service/Dockerfile }
-    ports: ["8086:8086"]
     environment:
       <<: *service-env
     depends_on:
@@ -123,7 +119,6 @@ services:
 
   feed-service:
     build: { context: ., dockerfile: feed-service/Dockerfile }
-    ports: ["8087:8087"]
     environment:
       <<: *service-env
       FEED_CURSOR_SECRET: ${FEED_CURSOR_SECRET:-dev-only-cursor-secret}

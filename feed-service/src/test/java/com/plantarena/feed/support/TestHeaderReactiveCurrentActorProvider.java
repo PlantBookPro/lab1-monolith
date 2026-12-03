@@ -1,6 +1,5 @@
 package com.plantarena.feed.support;
 
-import com.plantarena.feed.adapter.in.web.ActorContextWebFilter;
 import com.plantarena.shared.security.AppRole;
 import com.plantarena.shared.security.CurrentActor;
 import com.plantarena.shared.security.NotIdentifiedException;
@@ -22,9 +21,6 @@ import reactor.util.context.ContextView;
  * Тестовый дубль ReactiveCurrentActorProvider (ADR-005, профиль test): заголовки
  * X-Demo-User-Id + X-Demo-Roles задают идентификацию без сети — в IT
  * feed-service нет identity-БД. Заменяет Feign-провайдер (@Primary).
- * Реактивный вариант media-дубля: X-Demo-User-Id читается из контекста
- * ActorContextWebFilter, X-Demo-Roles — из контекста собственного WebFilter
- * этого дубля (порядок сразу после ActorContextWebFilter).
  */
 @TestConfiguration
 @Primary
@@ -39,7 +35,7 @@ public class TestHeaderReactiveCurrentActorProvider implements ReactiveCurrentAc
     }
 
     private Mono<CurrentActor> fromContext(ContextView contextView) {
-        String header = contextView.getOrDefault(ActorContextWebFilter.ACTOR_ID_CONTEXT_KEY, "");
+        String header = contextView.getOrDefault("plantarena.testActor", "");
         if (header.isBlank()) {
             return Mono.just(CurrentActor.guest());
         }
@@ -47,7 +43,7 @@ public class TestHeaderReactiveCurrentActorProvider implements ReactiveCurrentAc
         try {
             userId = UUID.fromString(header.trim());
         } catch (IllegalArgumentException e) {
-            return Mono.error(new NotIdentifiedException("Некорректный " + ActorContextWebFilter.DEMO_USER_ID_HEADER + ": " + header));
+            return Mono.error(new NotIdentifiedException("Некорректный " + "X-Demo-User-Id" + ": " + header));
         }
         EnumSet<AppRole> roles = EnumSet.of(AppRole.USER);
         String rolesHeader = contextView.getOrDefault(DEMO_ROLES_CONTEXT_KEY, "");
@@ -64,7 +60,9 @@ public class TestHeaderReactiveCurrentActorProvider implements ReactiveCurrentAc
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, WebFilterChain chain) {
         String roles = exchange.getRequest().getHeaders().getFirst(DEMO_ROLES_HEADER);
-        Context context = Context.of(DEMO_ROLES_CONTEXT_KEY, roles == null ? "" : roles.trim());
+        String actor = exchange.getRequest().getHeaders().getFirst("X-Demo-User-Id");
+        Context context = Context.of(DEMO_ROLES_CONTEXT_KEY, roles == null ? "" : roles.trim(),
+            "plantarena.testActor", actor == null ? "" : actor);
         return chain.filter(exchange).contextWrite(context);
     }
 

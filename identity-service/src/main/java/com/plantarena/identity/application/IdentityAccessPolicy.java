@@ -16,7 +16,7 @@ public class IdentityAccessPolicy {
         requireIdentified(actor);
         if (!actor.hasRole(AppRole.MODERATOR) && !actor.hasRole(AppRole.ADMIN)) {
             throw new AccessDeniedException(
-                "Создание и просмотр пользователей доступно модератору или администратору");
+                "Просмотр списка пользователей доступно модератору или администратору");
         }
     }
 
@@ -50,7 +50,7 @@ public class IdentityAccessPolicy {
     public void requireIdentified(CurrentActor actor) {
         if (actor == null || actor.isGuest()) {
             throw new NotIdentifiedException(
-                "Требуется идентифицированный пользователь (X-Demo-User-Id в dev/test, ADR-005)");
+                "Требуется идентифицированный пользователь");
         }
     }
 

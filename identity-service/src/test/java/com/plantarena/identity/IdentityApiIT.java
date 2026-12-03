@@ -38,9 +38,12 @@ class IdentityApiIT extends AbstractIntegrationTest {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
+    @Autowired
+    private com.plantarena.shared.security.JwtTokens jwtTokens;
+
     @Test
     void bootstrap_админ_существует_после_старта() throws Exception {
-        mockMvc.perform(get("/api/v1/users/" + adminId()).header(DEMO_HEADER, adminId().toString()))
+        mockMvc.perform(get("/api/v1/users/" + adminId()).header("Authorization", bearer(adminId())))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.email").value("admin@plantarena.local"))
             .andExpect(jsonPath("$.roles", containsInAnyOrder("USER", "ADMIN")))
@@ -59,21 +62,17 @@ class IdentityApiIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void админ_создаёт_пользователя_назначает_модератора_и_модератор_создаёт_пользователя() throws Exception {
+    void модератор_не_может_создавать_пользователей() throws Exception {
         UUID futureModeratorId = createUserAsAdmin("alice@example.com", "Alice");
         grantModeratorAsAdmin(futureModeratorId);
 
         mockMvc.perform(post("/api/v1/users")
-                .header(DEMO_HEADER, futureModeratorId.toString())
+                .header("Authorization", bearer(futureModeratorId))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                     {"email":"bob@example.com","password":"password-2","displayName":"Bob"}
                     """))
-            .andExpect(status().isCreated())
-            .andExpect(header().exists("Location"))
-            .andExpect(jsonPath("$.email").value("bob@example.com"))
-            .andExpect(jsonPath("$.roles", containsInAnyOrder("USER")))
-            .andExpect(jsonPath("$.status").value("ACTIVE"));
+            .andExpect(status().isForbidden());
     }
 
     @Test
@@ -81,7 +80,7 @@ class IdentityApiIT extends AbstractIntegrationTest {
         UUID userId = createUserAsAdmin("plain@example.com", "Plain");
 
         mockMvc.perform(post("/api/v1/users")
-                .header(DEMO_HEADER, userId.toString())
+                .header("Authorization", bearer(userId))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                     {"email":"x@example.com","password":"password-3","displayName":"X"}
@@ -93,7 +92,7 @@ class IdentityApiIT extends AbstractIntegrationTest {
     @Test
     void созданный_пользователь_всегда_только_user_роли_в_dto_передать_нельзя() throws Exception {
         mockMvc.perform(post("/api/v1/users")
-                .header(DEMO_HEADER, adminId().toString())
+                .header("Authorization", bearer(adminId()))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                     {"email":"hacker@example.com","password":"password-4","displayName":"Hacker",
@@ -109,7 +108,7 @@ class IdentityApiIT extends AbstractIntegrationTest {
         UUID userId = createUserAsAdmin("victim@example.com", "Victim");
 
         mockMvc.perform(patch("/api/v1/users/" + userId)
-                .header(DEMO_HEADER, userId.toString())
+                .header("Authorization", bearer(userId))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                     {"displayName":"New Name","roles":["ADMIN"],"status":"DEACTIVATED"}
@@ -125,7 +124,7 @@ class IdentityApiIT extends AbstractIntegrationTest {
         UUID userId = createUserAsAdmin("geo@example.com", "Geo");
 
         mockMvc.perform(put("/api/v1/me/location")
-                .header(DEMO_HEADER, userId.toString())
+                .header("Authorization", bearer(userId))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                     {"latitude":55.7558,"longitude":37.6173}
@@ -134,7 +133,7 @@ class IdentityApiIT extends AbstractIntegrationTest {
             .andExpect(jsonPath("$.latitude").value(55.7558))
             .andExpect(jsonPath("$.longitude").value(37.6173));
 
-        mockMvc.perform(get("/api/v1/me").header(DEMO_HEADER, userId.toString()))
+        mockMvc.perform(get("/api/v1/me").header("Authorization", bearer(userId)))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.displayName").value("Geo"))
             .andExpect(jsonPath("$.latitude").value(55.7558))
@@ -149,27 +148,27 @@ class IdentityApiIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void неизвестный_demo_id_отклоняется() throws Exception {
-        mockMvc.perform(get("/api/v1/me").header(DEMO_HEADER, UUID.randomUUID().toString()))
+    void старый_заголовок_не_авторизует_даже_администратора() throws Exception {
+        mockMvc.perform(get("/api/v1/me").header(DEMO_HEADER, adminId().toString()))
             .andExpect(status().isUnauthorized())
             .andExpect(jsonPath("$.code").value("NOT_IDENTIFIED"));
     }
 
     @Test
-    void некорректный_demo_id_отклоняется() throws Exception {
-        mockMvc.perform(get("/api/v1/me").header(DEMO_HEADER, "not-a-uuid"))
-            .andExpect(status().isUnauthorized())
-            .andExpect(jsonPath("$.code").value("NOT_IDENTIFIED"));
+    void некорректный_jwt_отклоняется() throws Exception {
+        mockMvc.perform(get("/api/v1/me").header("Authorization", "Bearer invalid"))
+            .andExpect(status().isUnauthorized());
     }
 
     @Test
     void деактивированный_пользователь_не_проходит_идентификацию() throws Exception {
         UUID userId = createUserAsAdmin("gone@example.com", "Gone");
 
-        mockMvc.perform(delete("/api/v1/users/" + userId).header(DEMO_HEADER, adminId().toString()))
+        String token = bearer(userId);
+        mockMvc.perform(delete("/api/v1/users/" + userId).header("Authorization", bearer(adminId())))
             .andExpect(status().isNoContent());
 
-        mockMvc.perform(get("/api/v1/me").header(DEMO_HEADER, userId.toString()))
+        mockMvc.perform(get("/api/v1/me").header("Authorization", token))
             .andExpect(status().isUnauthorized())
             .andExpect(jsonPath("$.code").value("NOT_IDENTIFIED"));
     }
@@ -181,7 +180,7 @@ class IdentityApiIT extends AbstractIntegrationTest {
         UUID otherId = createUserAsAdmin("other@example.com", "Other");
 
         mockMvc.perform(put("/api/v1/users/" + otherId + "/roles/moderator")
-                .header(DEMO_HEADER, moderatorId.toString()))
+                .header("Authorization", bearer(moderatorId)))
             .andExpect(status().isForbidden())
             .andExpect(jsonPath("$.code").value("ACCESS_DENIED"));
     }
@@ -191,22 +190,22 @@ class IdentityApiIT extends AbstractIntegrationTest {
         UUID userId = createUserAsAdmin("idem@example.com", "Idem");
 
         mockMvc.perform(put("/api/v1/users/" + userId + "/roles/moderator")
-                .header(DEMO_HEADER, adminId().toString()))
+                .header("Authorization", bearer(adminId())))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.roles", containsInAnyOrder("USER", "MODERATOR")));
 
         mockMvc.perform(put("/api/v1/users/" + userId + "/roles/moderator")
-                .header(DEMO_HEADER, adminId().toString()))
+                .header("Authorization", bearer(adminId())))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.roles", containsInAnyOrder("USER", "MODERATOR")));
 
         mockMvc.perform(delete("/api/v1/users/" + userId + "/roles/moderator")
-                .header(DEMO_HEADER, adminId().toString()))
+                .header("Authorization", bearer(adminId())))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.roles", containsInAnyOrder("USER")));
 
         mockMvc.perform(delete("/api/v1/users/" + userId + "/roles/moderator")
-                .header(DEMO_HEADER, adminId().toString()))
+                .header("Authorization", bearer(adminId())))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.roles", containsInAnyOrder("USER")));
     }
@@ -216,7 +215,7 @@ class IdentityApiIT extends AbstractIntegrationTest {
         UUID userId = createUserAsAdmin("owner@example.com", "Owner");
         UUID strangerId = createUserAsAdmin("stranger@example.com", "Stranger");
 
-        mockMvc.perform(get("/api/v1/users/" + userId).header(DEMO_HEADER, strangerId.toString()))
+        mockMvc.perform(get("/api/v1/users/" + userId).header("Authorization", bearer(strangerId)))
             .andExpect(status().isForbidden())
             .andExpect(jsonPath("$.code").value("ACCESS_DENIED"));
     }
@@ -225,7 +224,7 @@ class IdentityApiIT extends AbstractIntegrationTest {
     void список_пользователей_отдаёт_X_Total_Count_и_отклоняет_пагинацию_вне_диапазона() throws Exception {
         createUserAsAdmin("list@example.com", "List");
 
-        MvcResult result = mockMvc.perform(get("/api/v1/users").header(DEMO_HEADER, adminId().toString()))
+        MvcResult result = mockMvc.perform(get("/api/v1/users").header("Authorization", bearer(adminId())))
             .andExpect(status().isOk())
             .andExpect(header().exists("X-Total-Count"))
             .andReturn();
@@ -233,12 +232,12 @@ class IdentityApiIT extends AbstractIntegrationTest {
         assertThat(total).isGreaterThanOrEqualTo(2);
 
         mockMvc.perform(get("/api/v1/users")
-                .header(DEMO_HEADER, adminId().toString()).param("size", "51"))
+                .header("Authorization", bearer(adminId())).param("size", "51"))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.code").value("INVALID_PAGINATION"));
 
         mockMvc.perform(get("/api/v1/users")
-                .header(DEMO_HEADER, adminId().toString()).param("page", "-1"))
+                .header("Authorization", bearer(adminId())).param("page", "-1"))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.code").value("INVALID_PAGINATION"));
     }
@@ -248,7 +247,7 @@ class IdentityApiIT extends AbstractIntegrationTest {
         createUserAsAdmin("dup@example.com", "Dup");
 
         mockMvc.perform(post("/api/v1/users")
-                .header(DEMO_HEADER, adminId().toString())
+                .header("Authorization", bearer(adminId()))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                     {"email":"dup@example.com","password":"password-5","displayName":"Dup 2"}
@@ -260,7 +259,7 @@ class IdentityApiIT extends AbstractIntegrationTest {
     @Test
     void некорректные_поля_создания_отклоняются() throws Exception {
         mockMvc.perform(post("/api/v1/users")
-                .header(DEMO_HEADER, adminId().toString())
+                .header("Authorization", bearer(adminId()))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                     {"email":"not-an-email","password":"short","displayName":""}
@@ -276,12 +275,12 @@ class IdentityApiIT extends AbstractIntegrationTest {
         UUID userId = createUserAsAdmin("secret@example.com", "Secret");
 
         String profile = mockMvc.perform(get("/api/v1/users/" + userId)
-                .header(DEMO_HEADER, adminId().toString()))
+                .header("Authorization", bearer(adminId())))
             .andExpect(status().isOk())
             .andReturn().getResponse().getContentAsString();
         assertThat(profile).doesNotContain("password");
 
-        String me = mockMvc.perform(get("/api/v1/me").header(DEMO_HEADER, userId.toString()))
+        String me = mockMvc.perform(get("/api/v1/me").header("Authorization", bearer(userId)))
             .andExpect(status().isOk())
             .andReturn().getResponse().getContentAsString();
         assertThat(me).doesNotContain("password");
@@ -290,9 +289,41 @@ class IdentityApiIT extends AbstractIntegrationTest {
     @Test
     void некорректный_параметр_пагинации_типа_отклоняется() throws Exception {
         mockMvc.perform(get("/api/v1/users")
-                .header(DEMO_HEADER, adminId().toString()).param("page", "abc"))
+                .header("Authorization", bearer(adminId())).param("page", "abc"))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.code").value("INVALID_PARAMETER"));
+    }
+
+    @Test
+    void неверный_пароль_не_выдаёт_токен() throws Exception {
+        mockMvc.perform(post("/api/v1/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"email":"admin@plantarena.local","password":"wrong-password"}
+                    """))
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.accessToken").doesNotExist());
+    }
+
+    @Test
+    void просроченный_токен_отклоняется() throws Exception {
+        String token = jwtTokens.issue(adminId(), java.time.Instant.now().minusSeconds(1_200));
+        mockMvc.perform(get("/api/v1/me").header("Authorization", "Bearer " + token))
+            .andExpect(status().isUnauthorized());
+    }
+
+    private String bearer(UUID id) throws Exception {
+        String email = jdbcTemplate.queryForObject(
+            "select email_normalized from identity.app_user where id = ?", String.class, id);
+        String password = email.equals("admin@plantarena.local") ? "admin-password" : "password-9";
+        String response = mockMvc.perform(post("/api/v1/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"email":"%s","password":"%s"}
+                    """.formatted(email, password)))
+            .andExpect(status().isOk())
+            .andReturn().getResponse().getContentAsString();
+        return "Bearer " + JsonPath.<String>read(response, "$.accessToken");
     }
 
     private UUID adminId() {
@@ -306,7 +337,7 @@ class IdentityApiIT extends AbstractIntegrationTest {
 
     private UUID createUserAsAdmin(String email, String displayName) throws Exception {
         String response = mockMvc.perform(post("/api/v1/users")
-                .header(DEMO_HEADER, adminId().toString())
+                .header("Authorization", bearer(adminId()))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                     {"email":"%s","password":"password-9","displayName":"%s"}
@@ -318,7 +349,7 @@ class IdentityApiIT extends AbstractIntegrationTest {
 
     private void grantModeratorAsAdmin(UUID userId) throws Exception {
         mockMvc.perform(put("/api/v1/users/" + userId + "/roles/moderator")
-                .header(DEMO_HEADER, adminId().toString()))
+                .header("Authorization", bearer(adminId())))
             .andExpect(status().isOk());
     }
 }

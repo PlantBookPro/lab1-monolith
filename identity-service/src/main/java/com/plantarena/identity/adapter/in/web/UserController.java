@@ -36,7 +36,7 @@ public class UserController {
 
     @PostMapping
     @Operation(operationId = "identity-create-user",
-        summary = "Создать пользователя (только роль USER; модератор/админ)")
+        summary = "Создать пользователя (только роль USER; администратор)")
     public ResponseEntity<UserResponse> create(@Valid @RequestBody CreateUserRequest request) {
         CurrentActor actor = currentActorProvider.currentActor();
         UserResult created = administration.create(actor, new UserAdministrationUseCase.CreateUserCommand(

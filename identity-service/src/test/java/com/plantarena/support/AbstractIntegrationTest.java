@@ -8,7 +8,7 @@ import org.springframework.test.context.DynamicPropertySource;
 
 /**
  * Базовый класс всех IT identity-service: Testcontainers PostgreSQL (singleton),
- * профиль test (демо-идентификация ADR-005, bootstrap-админ из application-test.yml).
+ * профиль test (bootstrap-админ из application-test.yml).
  * Eureka и config-server в IT отключены.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)

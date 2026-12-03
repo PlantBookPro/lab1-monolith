@@ -16,7 +16,7 @@ public class PlantsAccessPolicy {
     public void requireIdentified(CurrentActor actor) {
         if (actor == null || actor.isGuest()) {
             throw new NotIdentifiedException(
-                "Требуется идентифицированный пользователь (X-Demo-User-Id в dev/test, ADR-005)");
+                "Требуется идентифицированный пользователь");
         }
     }
 

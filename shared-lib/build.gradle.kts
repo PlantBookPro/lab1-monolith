@@ -10,6 +10,7 @@ dependencyManagement {
 }
 
 dependencies {
+    api("org.springframework.security:spring-security-oauth2-jose")
     compileOnly("org.projectlombok:lombok")
     annotationProcessor("org.projectlombok:lombok")
 }

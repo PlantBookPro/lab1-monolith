@@ -32,8 +32,8 @@ class UserAdministrationServiceTest {
         CurrentActor.identified(UUID.randomUUID(), Set.of(AppRole.USER));
 
     @Test
-    void модератор_создаёт_обычного_пользователя() {
-        UserResult created = service.create(moderator,
+    void администратор_создаёт_обычного_пользователя() {
+        UserResult created = service.create(admin,
             new UserAdministrationUseCase.CreateUserCommand("alice@example.com", "password-1", "Alice"));
 
         assertThat(created.email()).isEqualTo("alice@example.com");
@@ -56,7 +56,7 @@ class UserAdministrationServiceTest {
 
     @Test
     void занятый_email_отклоняется() {
-        service.create(moderator, cmd("dup@example.com"));
+        service.create(admin, cmd("dup@example.com"));
 
         assertThatThrownBy(() -> service.create(admin, cmd("dup@example.com")))
             .isInstanceOf(EmailAlreadyInUseException.class);

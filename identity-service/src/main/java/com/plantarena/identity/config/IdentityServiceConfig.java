@@ -1,7 +1,5 @@
 package com.plantarena.identity.config;
 
-import com.plantarena.identity.adapter.in.web.DemoHeaderCurrentActorProvider;
-import com.plantarena.identity.application.port.in.ResolveActorUseCase;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
 import java.time.Clock;
@@ -24,8 +22,4 @@ public class IdentityServiceConfig {
             .description("Пользователи, роли, профиль, разрешение актёра (демо-режим ADR-005)"));
     }
 
-    @Bean
-    public DemoHeaderCurrentActorProvider currentActorProvider(ResolveActorUseCase resolveActorUseCase) {
-        return new DemoHeaderCurrentActorProvider(resolveActorUseCase);
-    }
 }

@@ -29,52 +29,7 @@ spring:
             - id: identity-service
               uri: lb://identity-service
               predicates:
-                - Path=/api/v1/users/**,/api/v1/me/**
-            - id: identity-service-direct
-              uri: lb://identity-service
-              predicates:
-                - Path=/identity-service/**
-              filters:
-                - StripPrefix=1
-            - id: media-service-direct
-              uri: lb://media-service
-              predicates:
-                - Path=/media-service/**
-              filters:
-                - StripPrefix=1
-            - id: plants-service-direct
-              uri: lb://plants-service
-              predicates:
-                - Path=/plants-service/**
-              filters:
-                - StripPrefix=1
-            - id: moderation-service-direct
-              uri: lb://moderation-service
-              predicates:
-                - Path=/moderation-service/**
-              filters:
-                - StripPrefix=1
-            - id: geo-service-direct
-              uri: lb://geo-service
-              predicates:
-                - Path=/geo-service/**
-              filters:
-                - StripPrefix=1
-            - id: tournaments-service-direct
-              uri: lb://tournaments-service
-              predicates:
-                - Path=/tournaments-service/**
-              filters:
-                - StripPrefix=1
-            - id: feed-service-direct
-              uri: lb://feed-service
-              predicates:
-                - Path=/feed-service/**
-              filters:
-                - StripPrefix=1
-          discovery:
-            locator:
-              enabled: true
+                - Path=/api/v1/users/**,/api/v1/me/**,/api/v1/auth/login
 eureka:
   client:
     service-url:

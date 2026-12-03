@@ -24,7 +24,7 @@ public class UserAdministrationService implements UserAdministrationUseCase {
 
     @Override
     public UserResult create(CurrentActor actor, CreateUserCommand command) {
-        accessPolicy.requireUserManagement(actor);
+        accessPolicy.requireAdmin(actor);
         Email email = new Email(command.email());
         if (users.findByEmail(email).isPresent()) {
             throw new EmailAlreadyInUseException(email);

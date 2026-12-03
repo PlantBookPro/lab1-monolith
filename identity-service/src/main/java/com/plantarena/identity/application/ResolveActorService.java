@@ -25,7 +25,7 @@ public class ResolveActorService implements ResolveActorUseCase {
     @Override
     public CurrentActor resolve(UUID userId) {
         User user = users.findById(userId)
-            .orElseThrow(() -> new NotIdentifiedException("Неизвестный X-Demo-User-Id: " + userId));
+            .orElseThrow(() -> new NotIdentifiedException("Неизвестный пользователь: " + userId));
         if (user.status() != UserStatus.ACTIVE) {
             throw new NotIdentifiedException("Пользователь деактивирован: " + userId);
         }

@@ -5,6 +5,8 @@ plugins {
 }
 
 dependencies {
+    implementation("org.springframework.boot:spring-boot-starter-security")
+    implementation("org.springframework.boot:spring-boot-starter-oauth2-resource-server")
     implementation(project(":shared-lib"))
     implementation(project(":shared-web"))
     implementation(libs.spring.boot.webmvc)

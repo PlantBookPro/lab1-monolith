@@ -6,6 +6,8 @@ import com.plantarena.shared.security.CurrentActor;
 import com.plantarena.shared.security.CurrentActorProvider;
 import com.plantarena.shared.security.NotIdentifiedException;
 import feign.FeignException;
+import com.plantarena.shared.security.JwtTokens;
+import org.springframework.beans.factory.annotation.Value;
 import java.util.EnumSet;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -17,7 +19,12 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 @RequiredArgsConstructor
 public class RemoteHeaderCurrentActorProvider implements CurrentActorProvider {
 
-    public static final String DEMO_USER_ID_HEADER = "X-Demo-User-Id";
+    private JwtTokens tokens;
+
+    @Value("${JWT_SECRET:}")
+    void configureTokens(String secret) {
+        tokens = new JwtTokens(secret);
+    }
 
     private final IdentityDirectoryClient identityClient;
 
@@ -28,22 +35,17 @@ public class RemoteHeaderCurrentActorProvider implements CurrentActorProvider {
         if (attributes == null) {
             throw new NotIdentifiedException("Нет текущего HTTP-запроса: идентификация невозможна");
         }
-        String header = attributes.getRequest().getHeader(DEMO_USER_ID_HEADER);
-        if (header == null || header.isBlank()) {
+        String header = attributes.getRequest().getHeader("Authorization");
+        if (header == null) {
             return CurrentActor.guest();
         }
-        UUID userId;
-        try {
-            userId = UUID.fromString(header.trim());
-        } catch (IllegalArgumentException e) {
-            throw new NotIdentifiedException("Некорректный " + DEMO_USER_ID_HEADER + ": " + header);
-        }
+        UUID userId = tokens.subject(header);
         try {
             IdentityDirectoryClient.ActorView view = identityClient.getActor(userId);
             EnumSet<AppRole> roles = EnumSet.noneOf(AppRole.class);
             view.roles().forEach(role -> roles.add(AppRole.valueOf(role)));
             return CurrentActor.identified(view.userId(), roles);
-        } catch (FeignException.NotFound e) {
+        } catch (FeignException.NotFound | FeignException.Unauthorized e) {
             throw new NotIdentifiedException("Неизвестный или деактивированный пользователь: " + userId);
         }
     }

@@ -1,12 +1,14 @@
-package com.plantarena.feed.adapter.in.web;
+package com.plantarena.tournaments.adapter.in.web;
 
-import com.plantarena.feed.api.client.IdentityDirectoryClient;
 import com.plantarena.shared.security.AppRole;
 import com.plantarena.shared.security.CurrentActor;
 import com.plantarena.shared.security.NotIdentifiedException;
 import com.plantarena.shared.webflux.Blocking;
 import com.plantarena.shared.webflux.ReactiveCurrentActorProvider;
+import com.plantarena.tournaments.api.client.IdentityDirectoryClient;
 import feign.FeignException;
+import com.plantarena.shared.security.JwtTokens;
+import org.springframework.beans.factory.annotation.Value;
 import java.util.EnumSet;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -16,9 +18,16 @@ import reactor.util.context.ContextView;
 
 @Component
 @RequiredArgsConstructor
-public class DemoHeaderReactiveCurrentActorProvider implements ReactiveCurrentActorProvider {
+public class JwtReactiveCurrentActorProvider implements ReactiveCurrentActorProvider {
 
     private final IdentityDirectoryClient identityClient;
+
+    private JwtTokens tokens;
+
+    @Value("${JWT_SECRET:}")
+    void configureTokens(String secret) {
+        tokens = new JwtTokens(secret);
+    }
 
     @Override
     public Mono<CurrentActor> currentActor() {
@@ -26,15 +35,15 @@ public class DemoHeaderReactiveCurrentActorProvider implements ReactiveCurrentAc
     }
 
     private Mono<CurrentActor> fromContext(ContextView contextView) {
-        String header = contextView.getOrDefault(ActorContextWebFilter.ACTOR_ID_CONTEXT_KEY, "");
-        if (header.isBlank()) {
+        String header = contextView.getOrDefault(ActorContextWebFilter.AUTHORIZATION_CONTEXT_KEY, null);
+        if (header == null) {
             return Mono.just(CurrentActor.guest());
         }
         UUID userId;
         try {
-            userId = UUID.fromString(header);
-        } catch (IllegalArgumentException e) {
-            return Mono.error(new NotIdentifiedException("Некорректный X-Demo-User-Id: " + header));
+            userId = tokens.subject(header);
+        } catch (NotIdentifiedException e) {
+            return Mono.error(e);
         }
         return Blocking.call(() -> identityClient.getActor(userId))
             .map(view -> {
@@ -42,7 +51,7 @@ public class DemoHeaderReactiveCurrentActorProvider implements ReactiveCurrentAc
                 view.roles().forEach(role -> roles.add(AppRole.valueOf(role)));
                 return CurrentActor.identified(view.userId(), roles);
             })
-            .onErrorMap(FeignException.NotFound.class,
+            .onErrorMap(e -> e instanceof FeignException.NotFound || e instanceof FeignException.Unauthorized,
                 e -> new NotIdentifiedException("Неизвестный или деактивированный пользователь: " + userId));
     }
 }
