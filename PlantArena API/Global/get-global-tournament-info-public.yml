@@ -15,7 +15,7 @@
       },
       {
         "name": "X-Demo-User-Id",
-        "value": "{{demoUserId}}",
+        "value": "{{userId}}",
         "description": "Optional dev/test demo identity; roles are resolved from the database",
         "disabled": true
       }
@@ -43,7 +43,7 @@
           },
           {
             "name": "X-Demo-User-Id",
-            "value": "{{demoUserId}}",
+            "value": "{{userId}}",
             "description": "Optional dev/test demo identity; roles are resolved from the database",
             "disabled": true
           }
@@ -61,10 +61,10 @@
         ],
         "body": {
           "type": "json",
-          "data": "{\n  \"epochDurationSeconds\": 604800,\n  \"finalWindowDurationSeconds\": 86400,\n  \"currentEpoch\": {\n    \"id\": \"{{windowId}}\",\n    \"sequence\": 1,\n    \"opensAt\": \"2026-10-08T00:00:00Z\",\n    \"closesAt\": \"2026-10-15T00:00:00Z\"\n  },\n  \"currentFinalWindow\": null\n}"
+          "data": "{\n  \"epochDurationSeconds\": {{globalEpochDurationSeconds}},\n  \"finalWindowDurationSeconds\": {{globalFinalWindowDurationSeconds}},\n  \"currentEpoch\": {\n    \"id\": \"{{epochId}}\",\n    \"sequence\": 1,\n    \"opensAt\": \"2026-10-08T00:00:00Z\",\n    \"closesAt\": \"2026-10-09T00:00:00Z\"\n  },\n  \"currentFinalWindow\": null\n}"
         }
       }
     }
   ],
-  "docs": "Public endpoint. Returns global qualification/final window configuration and current windows."
+  "docs": "Public endpoint. Returns global qualification/final window configuration and current windows. Default configuration: qualification epochs last 24 hours and final windows last 6 hours. Duration variables describe the configured response example; they do not change the server configuration."
 }

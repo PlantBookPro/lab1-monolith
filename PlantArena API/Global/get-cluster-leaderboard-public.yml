@@ -15,7 +15,7 @@
       },
       {
         "name": "X-Demo-User-Id",
-        "value": "{{demoUserId}}",
+        "value": "{{userId}}",
         "description": "Optional dev/test demo identity; roles are resolved from the database",
         "disabled": true
       }
@@ -64,7 +64,7 @@
           },
           {
             "name": "X-Demo-User-Id",
-            "value": "{{demoUserId}}",
+            "value": "{{userId}}",
             "description": "Optional dev/test demo identity; roles are resolved from the database",
             "disabled": true
           }
@@ -103,7 +103,7 @@
         ],
         "body": {
           "type": "json",
-          "data": "{\n  \"scope\": \"FINAL\",\n  \"windowId\": \"{{windowId}}\",\n  \"closesAt\": \"2026-10-09T12:00:00Z\",\n  \"asOf\": \"2026-10-08T12:00:00Z\",\n  \"items\": [\n    {\n      \"entryId\": \"{{entryId}}\",\n      \"userId\": \"{{ownerUserId}}\",\n      \"score\": 3\n    }\n  ]\n}"
+          "data": "{\n  \"scope\": \"FINAL\",\n  \"windowId\": \"{{windowId}}\",\n  \"closesAt\": \"2026-10-09T12:00:00Z\",\n  \"asOf\": \"2026-10-08T12:00:00Z\",\n  \"items\": [\n    {\n      \"entryId\": \"{{entryId}}\",\n      \"userId\": \"{{userId}}\",\n      \"score\": 3\n    }\n  ]\n}"
         }
       }
     }

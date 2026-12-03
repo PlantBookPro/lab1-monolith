@@ -15,14 +15,14 @@
       },
       {
         "name": "X-Demo-User-Id",
-        "value": "{{ownerUserId}}",
+        "value": "{{userId}}",
         "description": "UUID of an existing active user; role is loaded from the database"
       }
     ],
     "params": [
       {
         "name": "id",
-        "value": "{{fileId}}",
+        "value": "{{assetId}}",
         "type": "path",
         "description": "id path identifier"
       }
@@ -49,14 +49,14 @@
           },
           {
             "name": "X-Demo-User-Id",
-            "value": "{{ownerUserId}}",
+            "value": "{{userId}}",
             "description": "UUID of an existing active user; role is loaded from the database"
           }
         ],
         "params": [
           {
             "name": "id",
-            "value": "{{fileId}}",
+            "value": "{{assetId}}",
             "type": "path",
             "description": "id path identifier"
           }

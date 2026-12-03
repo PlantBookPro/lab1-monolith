@@ -16,4 +16,6 @@ dependencies {
     implementation(libs.eureka.client)
     implementation(libs.circuitbreaker)
     implementation(libs.spring.boot.actuator)
+    testImplementation(libs.spring.boot.test)
+    testImplementation(libs.spring.boot.webflux.test)
 }

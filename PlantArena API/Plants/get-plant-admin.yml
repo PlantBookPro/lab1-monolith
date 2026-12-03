@@ -73,7 +73,7 @@
         ],
         "body": {
           "type": "json",
-          "data": "{\n  \"id\": \"{{plantId}}\",\n  \"ownerId\": \"{{ownerUserId}}\",\n  \"assetId\": \"{{assetId}}\",\n  \"title\": \"{{plantTitle}}\",\n  \"moderationStatus\": \"PENDING\",\n  \"lifeStatus\": \"ALIVE\",\n  \"createdAt\": \"2026-10-08T12:00:00Z\",\n  \"diedAt\": null,\n  \"archivedAt\": null\n}"
+          "data": "{\n  \"id\": \"{{plantId}}\",\n  \"ownerId\": \"{{userId}}\",\n  \"assetId\": \"{{assetId}}\",\n  \"title\": \"{{plantTitle}}\",\n  \"moderationStatus\": \"PENDING\",\n  \"lifeStatus\": \"ALIVE\",\n  \"createdAt\": \"2026-10-08T12:00:00Z\",\n  \"diedAt\": null,\n  \"archivedAt\": null\n}"
         }
       }
     }

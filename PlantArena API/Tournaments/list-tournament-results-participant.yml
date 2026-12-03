@@ -15,7 +15,7 @@
       },
       {
         "name": "X-Demo-User-Id",
-        "value": "{{participantUserId}}",
+        "value": "{{userId}}",
         "description": "UUID of an existing active user; role is loaded from the database"
       }
     ],
@@ -63,7 +63,7 @@
           },
           {
             "name": "X-Demo-User-Id",
-            "value": "{{participantUserId}}",
+            "value": "{{userId}}",
             "description": "UUID of an existing active user; role is loaded from the database"
           }
         ],
@@ -105,7 +105,7 @@
         ],
         "body": {
           "type": "json",
-          "data": "{\n  \"winnerEntryId\": \"{{entryId}}\",\n  \"items\": [\n    {\n      \"entryId\": \"{{entryId}}\",\n      \"userId\": \"{{participantUserId}}\",\n      \"plantId\": \"{{plantId}}\",\n      \"status\": \"WINNER\",\n      \"eliminatedInRound\": null\n    }\n  ]\n}"
+          "data": "{\n  \"winnerEntryId\": \"{{entryId}}\",\n  \"items\": [\n    {\n      \"entryId\": \"{{entryId}}\",\n      \"userId\": \"{{userId}}\",\n      \"plantId\": \"{{plantId}}\",\n      \"status\": \"WINNER\",\n      \"eliminatedInRound\": null\n    }\n  ]\n}"
         }
       }
     }

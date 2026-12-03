@@ -15,7 +15,7 @@
       },
       {
         "name": "X-Demo-User-Id",
-        "value": "{{organizerUserId}}",
+        "value": "{{moderatorUserId}}",
         "description": "UUID of an existing active user; role is loaded from the database"
       }
     ],
@@ -63,7 +63,7 @@
           },
           {
             "name": "X-Demo-User-Id",
-            "value": "{{organizerUserId}}",
+            "value": "{{moderatorUserId}}",
             "description": "UUID of an existing active user; role is loaded from the database"
           }
         ],
@@ -105,7 +105,7 @@
         ],
         "body": {
           "type": "json",
-          "data": "[\n  {\n    \"id\": \"{{entryId}}\",\n    \"tournamentId\": \"{{tournamentId}}\",\n    \"userId\": \"{{participantUserId}}\",\n    \"plantId\": \"{{plantId}}\",\n    \"status\": \"ACTIVE\",\n    \"joinedAt\": \"2026-10-08T12:00:00Z\"\n  }\n]"
+          "data": "[\n  {\n    \"id\": \"{{entryId}}\",\n    \"tournamentId\": \"{{tournamentId}}\",\n    \"userId\": \"{{userId}}\",\n    \"plantId\": \"{{plantId}}\",\n    \"status\": \"ACTIVE\",\n    \"joinedAt\": \"2026-10-08T12:00:00Z\"\n  }\n]"
         }
       }
     }

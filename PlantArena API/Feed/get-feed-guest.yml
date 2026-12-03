@@ -89,7 +89,7 @@
         ],
         "body": {
           "type": "json",
-          "data": "{\n  \"items\": [\n    {\n      \"windowId\": \"{{windowId}}\",\n      \"scope\": \"GLOBAL\",\n      \"tournamentId\": null,\n      \"entryId\": \"{{entryId}}\",\n      \"plantId\": \"{{plantId}}\",\n      \"title\": \"{{plantTitle}}\",\n      \"imageUrl\": \"{{baseUrl}}/api/v1/files/{{fileId}}\",\n      \"owner\": {\n        \"userId\": \"{{ownerUserId}}\",\n        \"displayName\": \"Demo User\"\n      },\n      \"closesAt\": \"2026-10-09T12:00:00Z\"\n    }\n  ],\n  \"nextCursor\": \"{{feedCursor}}\",\n  \"hasNext\": true\n}"
+          "data": "{\n  \"items\": [\n    {\n      \"windowId\": \"{{windowId}}\",\n      \"scope\": \"GLOBAL\",\n      \"tournamentId\": null,\n      \"entryId\": \"{{entryId}}\",\n      \"plantId\": \"{{plantId}}\",\n      \"title\": \"{{plantTitle}}\",\n      \"imageUrl\": \"{{baseUrl}}/api/v1/files/{{assetId}}\",\n      \"owner\": {\n        \"userId\": \"{{userId}}\",\n        \"displayName\": \"Demo User\"\n      },\n      \"closesAt\": \"2026-10-09T12:00:00Z\"\n    }\n  ],\n  \"nextCursor\": \"{{feedCursor}}\",\n  \"hasNext\": true\n}"
         }
       }
     }

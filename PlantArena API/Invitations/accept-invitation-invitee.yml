@@ -15,7 +15,7 @@
       },
       {
         "name": "X-Demo-User-Id",
-        "value": "{{invitedUserId}}",
+        "value": "{{userId}}",
         "description": "UUID of an existing active user; role is loaded from the database"
       },
       {
@@ -45,7 +45,7 @@
   },
   "examples": [
     {
-      "name": "200 Response",
+      "name": "200 Ready after approval",
       "description": "Illustrative success response shape; replace example identifiers with values from your environment.",
       "request": {
         "url": "{{baseUrl}}/api/v1/invitations/:id/accept",
@@ -58,7 +58,7 @@
           },
           {
             "name": "X-Demo-User-Id",
-            "value": "{{invitedUserId}}",
+            "value": "{{userId}}",
             "description": "UUID of an existing active user; role is loaded from the database"
           },
           {
@@ -91,10 +91,61 @@
         ],
         "body": {
           "type": "json",
-          "data": "{\n  \"id\": \"{{invitationId}}\",\n  \"tournamentId\": \"{{tournamentId}}\",\n  \"userId\": \"{{invitedUserId}}\",\n  \"status\": \"INVITED\",\n  \"invitedAt\": \"2026-10-08T12:00:00Z\",\n  \"respondedAt\": null,\n  \"submittedPlantId\": null\n}"
+          "data": "{\n  \"id\": \"{{invitationId}}\",\n  \"tournamentId\": \"{{tournamentId}}\",\n  \"userId\": \"{{userId}}\",\n  \"status\": \"READY\",\n  \"invitedAt\": \"2026-10-08T12:00:00Z\",\n  \"respondedAt\": \"2026-10-08T12:01:00Z\",\n  \"submittedPlantId\": \"{{plantId}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "200 Pending moderation",
+      "description": "Illustrative success response shape; replace example identifiers with values from your environment.",
+      "request": {
+        "url": "{{baseUrl}}/api/v1/invitations/:id/accept",
+        "method": "POST",
+        "headers": [
+          {
+            "name": "Accept",
+            "value": "application/json",
+            "description": "Expected response format"
+          },
+          {
+            "name": "X-Demo-User-Id",
+            "value": "{{userId}}",
+            "description": "UUID of an existing active user; role is loaded from the database"
+          },
+          {
+            "name": "Content-Type",
+            "value": "application/json",
+            "description": "JSON request body"
+          }
+        ],
+        "params": [
+          {
+            "name": "id",
+            "value": "{{invitationId}}",
+            "type": "path",
+            "description": "id path identifier"
+          }
+        ],
+        "body": {
+          "type": "json",
+          "data": "{\n  \"plantId\": \"{{plantId}}\"\n}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "headers": [
+          {
+            "name": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "type": "json",
+          "data": "{\n  \"id\": \"{{invitationId}}\",\n  \"tournamentId\": \"{{tournamentId}}\",\n  \"userId\": \"{{userId}}\",\n  \"status\": \"ACCEPTED_PENDING_MODERATION\",\n  \"invitedAt\": \"2026-10-08T12:00:00Z\",\n  \"respondedAt\": \"2026-10-08T12:01:00Z\",\n  \"submittedPlantId\": \"{{plantId}}\"\n}"
         }
       }
     }
   ],
-  "docs": "Only the invited user can accept. Provide one of your plants before the deadline."
+  "docs": "Only the invited user can accept. Provide one of your plants before the deadline. An approved plant returns READY; a PENDING plant returns ACCEPTED_PENDING_MODERATION and becomes READY after approval."
 }

@@ -15,7 +15,7 @@
       },
       {
         "name": "X-Demo-User-Id",
-        "value": "{{participantUserId}}",
+        "value": "{{userId}}",
         "description": "UUID of an existing active user; role is loaded from the database"
       }
     ],
@@ -49,7 +49,7 @@
           },
           {
             "name": "X-Demo-User-Id",
-            "value": "{{participantUserId}}",
+            "value": "{{userId}}",
             "description": "UUID of an existing active user; role is loaded from the database"
           }
         ],
@@ -73,7 +73,7 @@
         ],
         "body": {
           "type": "json",
-          "data": "{\n  \"id\": \"{{tournamentId}}\",\n  \"creatorId\": \"{{organizerUserId}}\",\n  \"name\": \"{{tournamentName}}\",\n  \"description\": \"{{tournamentDescription}}\",\n  \"type\": \"PRIVATE\",\n  \"status\": \"DRAFT\",\n  \"algorithm\": \"ELIMINATION\",\n  \"registrationDeadline\": \"{{registrationDeadline}}\",\n  \"roundDurationSeconds\": 86400,\n  \"eliminationFraction\": 0.25,\n  \"minParticipants\": 2,\n  \"cancelReason\": null,\n  \"tagIds\": [],\n  \"createdAt\": \"2026-10-08T12:00:00Z\"\n}"
+          "data": "{\n  \"id\": \"{{tournamentId}}\",\n  \"creatorId\": \"{{moderatorUserId}}\",\n  \"name\": \"{{tournamentName}}\",\n  \"description\": \"{{tournamentDescription}}\",\n  \"type\": \"PRIVATE\",\n  \"status\": \"DRAFT\",\n  \"algorithm\": \"ROUND_ELIMINATION\",\n  \"registrationDeadline\": \"{{registrationDeadline}}\",\n  \"roundDurationSeconds\": 86400,\n  \"eliminationFraction\": 0.25,\n  \"minParticipants\": 2,\n  \"cancelReason\": null,\n  \"tagIds\": [],\n  \"createdAt\": \"2026-10-08T12:00:00Z\"\n}"
         }
       }
     }

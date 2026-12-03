@@ -33,11 +33,15 @@ gateway и 7 сервисов. Gateway: http://localhost:8080.
 | API (gateway) | http://localhost:8080/api/v1/** |
 | Eureka | http://localhost:8761 |
 | Config Server | http://localhost:8888 |
-| Swagger UI при локальном запуске сервиса | http://localhost:8081..8087/swagger-ui/index.html |
+| Swagger UI через gateway | `http://localhost:8080/<service>/swagger-ui/index.html` |
 | Actuator health | http://localhost:8080/actuator/health (gateway), аналогично на портах сервисов |
 
 Порты сервисов: identity 8081, media 8082, plants 8083, moderation 8084,
 geo 8085, tournaments 8086, feed 8087 (полная таблица — `docs/architecture.md`).
+
+В Compose tournaments-service запускается с профилем `dev`: demo jobs доступны
+модератору и администратору. Отладочные порты сервисов, Eureka и Config Server
+привязаны к `127.0.0.1`; публичный вход — gateway на `:8080`.
 
 ENV (см. `.env.example`): `DB_USERNAME`/`DB_PASSWORD`, `BOOTSTRAP_ADMIN_*`
 (bootstrap-админ identity), `FEED_CURSOR_SECRET` (HMAC-курсор ленты).
@@ -71,8 +75,18 @@ Config Server читает `config-repo/<имя-сервиса>/application.yml`
 ```bash
 ./gradlew build              # 13 модулей лабы №2: unit + integrationTest (Testcontainers)
 ./gradlew :tournaments-service:test
+./gradlew check :jacocoTestReport  # общий отчёт по unit и integrationTest
 ./gradlew build -Pinference  # + настоящий ONNX-инференс (moderation)
 ```
+
+HTML-отчёт JaCoCo: `build/reports/jacoco/aggregate/html/index.html`.
+
+По умолчанию Gradle использует публичные репозитории. Корпоративное зеркало
+можно задать через `PLANTARENA_REPOSITORY_URL` или
+`-PplantarenaRepositoryUrl=https://artifactory.tcsbank.ru/artifactory/maven-all`.
+Для Docker-сборки зеркало передаётся через
+`docker compose build --build-arg PLANTARENA_REPOSITORY_URL=<URL>`.
+Gradle Wrapper использует стандартный дистрибутив 9.3.1.
 
 CI (`.github/workflows/ci.yml`): `./gradlew build` на ubuntu-latest
 (Testcontainers работает штатно).

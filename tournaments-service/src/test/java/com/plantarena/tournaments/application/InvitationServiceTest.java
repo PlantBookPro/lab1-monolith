@@ -50,7 +50,7 @@ class InvitationServiceTest {
         new TournamentAdministrationService(tournaments, new InMemoryTagRepository(),
             invitations, eligibility, accessPolicy, clock);
     private final InvitationService service = new InvitationService(tournaments, invitations,
-        eligibility, plantDirectory, participants, accessPolicy, events, clock);
+        eligibility, plantDirectory, participants, accessPolicy, events, clock, transactionTemplate());
 
     private final UUID organizerId = UUID.randomUUID();
     private final CurrentActor organizer =
@@ -97,7 +97,7 @@ class InvitationServiceTest {
         // дедлайн прошёл: время фиксировано на NOW.plusSeconds(2)
         InvitationService lateService = new InvitationService(tournaments, invitations,
             eligibility, plantDirectory, participants, accessPolicy, events,
-            Clock.fixed(NOW.plusSeconds(2), ZoneOffset.UTC));
+            Clock.fixed(NOW.plusSeconds(2), ZoneOffset.UTC), transactionTemplate());
         assertThatThrownBy(() -> lateService.invite(organizer, tournamentId, userId))
             .isInstanceOf(RegistrationClosedException.class);
     }
@@ -219,4 +219,15 @@ class InvitationServiceTest {
         assertThatThrownBy(() -> service.revoke(organizer, tournamentId, acceptedId))
             .isInstanceOf(TournamentStateConflictException.class);
     }
+
+    private static org.springframework.transaction.support.TransactionTemplate transactionTemplate() {
+        return new org.springframework.transaction.support.TransactionTemplate() {
+            @Override
+            public <T> T execute(org.springframework.transaction.support.TransactionCallback<T> action) {
+                return action.doInTransaction(
+                    new org.springframework.transaction.support.SimpleTransactionStatus());
+            }
+        };
+    }
+
 }

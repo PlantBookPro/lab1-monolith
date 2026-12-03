@@ -15,7 +15,7 @@ services:
 
   eureka-server:
     build: { context: ., dockerfile: eureka-server/Dockerfile }
-    ports: ["8761:8761"]
+    ports: ["127.0.0.1:8761:8761"]
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:8761/actuator/health"]
       interval: 10s
@@ -25,7 +25,7 @@ services:
 
   config-server:
     build: { context: ., dockerfile: config-server/Dockerfile }
-    ports: ["8888:8888"]
+    ports: ["127.0.0.1:8888:8888"]
     volumes:
       - ./config-repo:/app/config-repo:ro
     healthcheck:
@@ -112,6 +112,7 @@ services:
     build: { context: ., dockerfile: tournaments-service/Dockerfile }
     environment:
       <<: *service-env
+      SPRING_PROFILES_ACTIVE: dev
     depends_on:
       postgres: { condition: service_healthy }
       eureka-server: { condition: service_healthy }

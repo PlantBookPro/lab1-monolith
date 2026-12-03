@@ -30,6 +30,51 @@ spring:
               uri: lb://identity-service
               predicates:
                 - Path=/api/v1/users/**,/api/v1/me/**,/api/v1/auth/login
+            - id: identity-service-direct
+              uri: lb://identity-service
+              predicates:
+                - Path=/identity-service/swagger-ui.html,/identity-service/swagger-ui/**,/identity-service/v3/api-docs/**,/identity-service/webjars/swagger-ui/**
+              filters:
+                - StripPrefix=1
+            - id: media-service-direct
+              uri: lb://media-service
+              predicates:
+                - Path=/media-service/swagger-ui.html,/media-service/swagger-ui/**,/media-service/v3/api-docs/**,/media-service/webjars/swagger-ui/**
+              filters:
+                - StripPrefix=1
+            - id: plants-service-direct
+              uri: lb://plants-service
+              predicates:
+                - Path=/plants-service/swagger-ui.html,/plants-service/swagger-ui/**,/plants-service/v3/api-docs/**,/plants-service/webjars/swagger-ui/**
+              filters:
+                - StripPrefix=1
+            - id: moderation-service-direct
+              uri: lb://moderation-service
+              predicates:
+                - Path=/moderation-service/swagger-ui.html,/moderation-service/swagger-ui/**,/moderation-service/v3/api-docs/**,/moderation-service/webjars/swagger-ui/**
+              filters:
+                - StripPrefix=1
+            - id: geo-service-direct
+              uri: lb://geo-service
+              predicates:
+                - Path=/geo-service/swagger-ui.html,/geo-service/swagger-ui/**,/geo-service/v3/api-docs/**,/geo-service/webjars/swagger-ui/**
+              filters:
+                - StripPrefix=1
+            - id: tournaments-service-direct
+              uri: lb://tournaments-service
+              predicates:
+                - Path=/tournaments-service/swagger-ui.html,/tournaments-service/swagger-ui/**,/tournaments-service/v3/api-docs/**,/tournaments-service/webjars/swagger-ui/**
+              filters:
+                - StripPrefix=1
+            - id: feed-service-direct
+              uri: lb://feed-service
+              predicates:
+                - Path=/feed-service/swagger-ui.html,/feed-service/swagger-ui/**,/feed-service/v3/api-docs/**,/feed-service/webjars/swagger-ui/**
+              filters:
+                - StripPrefix=1
+          discovery:
+            locator:
+              enabled: false
 eureka:
   client:
     service-url:
