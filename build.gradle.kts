@@ -18,6 +18,9 @@ subprojects {
     }
     tasks.withType<Test>().configureEach {
         useJUnitPlatform()
+        // Tests supply their own dependencies and must not contact a running lab.
+        systemProperty("spring.cloud.config.enabled", "false")
+        systemProperty("eureka.client.enabled", "false")
         testLogging {
             events("failed")
             exceptionFormat = TestExceptionFormat.SHORT

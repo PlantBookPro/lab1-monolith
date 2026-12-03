@@ -1,14 +1,25 @@
 pluginManagement {
+    val mirror = providers.gradleProperty("plantarenaRepositoryUrl")
+        .orElse(providers.environmentVariable("PLANTARENA_REPOSITORY_URL"))
+        .orNull?.takeIf { it.isNotBlank() }
     repositories {
-        maven(url = "https://artifactory.tcsbank.ru/artifactory/maven-all")
+        if (mirror != null) {
+            maven(url = mirror)
+        } else {
+            gradlePluginPortal()
+            mavenCentral()
+        }
     }
 }
 
 @Suppress("UnstableApiUsage")
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    val mirror = providers.gradleProperty("plantarenaRepositoryUrl")
+        .orElse(providers.environmentVariable("PLANTARENA_REPOSITORY_URL"))
+        .orNull?.takeIf { it.isNotBlank() }
     repositories {
-        maven(url = "https://artifactory.tcsbank.ru/artifactory/maven-all")
+        maven(url = mirror ?: "https://repo.maven.apache.org/maven2")
     }
 }
 

@@ -78,6 +78,13 @@ Config Server читает `config-repo/<имя-сервиса>/application.yml`
 ./gradlew build -Pinference  # + настоящий ONNX-инференс (moderation)
 ```
 
+По умолчанию Gradle использует публичные репозитории. Корпоративное зеркало
+можно задать через `PLANTARENA_REPOSITORY_URL` или
+`-PplantarenaRepositoryUrl=https://artifactory.tcsbank.ru/artifactory/maven-all`.
+Для Docker-сборки зеркало передаётся через
+`docker compose build --build-arg PLANTARENA_REPOSITORY_URL=<URL>`.
+Gradle Wrapper использует стандартный дистрибутив 9.3.1.
+
 CI (`.github/workflows/ci.yml`): `./gradlew build` на ubuntu-latest
 (Testcontainers работает штатно).
 
