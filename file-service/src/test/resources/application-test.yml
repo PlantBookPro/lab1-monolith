@@ -1,0 +1,15 @@
+spring:
+  cloud:
+    config:
+      enabled: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    schemas: files
+eureka:
+  client:
+    enabled: false
+plantarena:
+  files:
+    storage:
+      root: ${java.io.tmpdir}/files-test

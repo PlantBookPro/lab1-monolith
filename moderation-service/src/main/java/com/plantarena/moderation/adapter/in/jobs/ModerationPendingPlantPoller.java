@@ -4,11 +4,13 @@ import com.plantarena.moderation.api.client.PlantsDirectoryClient;
 import com.plantarena.moderation.application.port.in.CreateModerationJobUseCase;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 
 @Component
+@ConditionalOnProperty(name = "plantarena.moderation.legacy-polling.enabled", havingValue = "true")
 @RequiredArgsConstructor
 @Slf4j
 public class ModerationPendingPlantPoller {

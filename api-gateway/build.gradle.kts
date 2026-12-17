@@ -13,6 +13,7 @@ dependencyManagement {
 
 dependencies {
     implementation(libs.gateway.webflux)
+    implementation(libs.openapi.webflux)
     implementation(libs.eureka.client)
     implementation(libs.circuitbreaker)
     implementation(libs.spring.boot.actuator)

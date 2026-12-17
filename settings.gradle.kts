@@ -39,4 +39,6 @@ include(
     "geo-service",
     "tournaments-service",
     "feed-service",
+    "file-service",
+    "notification-service",
 )

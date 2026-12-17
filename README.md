@@ -1,4 +1,4 @@
-# Plant Arena — Лабораторная №3 (JWT и роли)
+# Plant Arena — Лабораторная №4 (Kafka, уведомления и file-service)
 
 Турниры растений: профили, загрузка изображений с автоматической модерацией
 (ONNX), закрытые турниры с приглашениями, постоянный глобальный турнир с
@@ -23,8 +23,9 @@
 docker compose up --build
 ```
 
-Поднимает postgres (7 БД на сервис, ADR-019), eureka, config-server,
-gateway и 7 сервисов. Gateway: http://localhost:8080.
+Поднимает postgres (9 БД на сервис, ADR-019), 3-брокерный кластер Kafka
+(KRaft, `replication-factor=3`, `min.insync.replicas=2`), eureka, config-server,
+gateway и 9 сервисов. Gateway: http://localhost:8080.
 
 ### URL-карта
 
@@ -33,11 +34,11 @@ gateway и 7 сервисов. Gateway: http://localhost:8080.
 | API (gateway) | http://localhost:8080/api/v1/** |
 | Eureka | http://localhost:8761 |
 | Config Server | http://localhost:8888 |
-| Swagger UI через gateway | `http://localhost:8080/<service>/swagger-ui/index.html` |
+| Swagger UI (gateway, выбор сервиса) | http://localhost:8080/swagger-ui/index.html (или `/swagger-ui.html`, также доступно по `/<service>/swagger-ui/index.html`) |
 | Actuator health | http://localhost:8080/actuator/health (gateway), аналогично на портах сервисов |
 
 Порты сервисов: identity 8081, media 8082, plants 8083, moderation 8084,
-geo 8085, tournaments 8086, feed 8087 (полная таблица — `docs/architecture.md`).
+geo 8085, tournaments 8086, feed 8087, notification 8088, file 8089 (полная таблица — `docs/architecture.md`).
 
 В Compose tournaments-service запускается с профилем `dev`: demo jobs доступны
 модератору и администратору. Отладочные порты сервисов, Eureka и Config Server
@@ -249,6 +250,28 @@ Feign через Eureka, события — HTTP-команды и polling (ADR-
 БД на сервис (ADR-019). Стеки: MVC+JPA (identity, media, plants, moderation),
 WebFlux+JPA через `Blocking` (tournaments), R2DBC (geo), WebFlux+JdbcClient
 (feed) — ADR-014. Подробности и диаграммы: `docs/architecture.md`.
+
+## Уведомления (notification-service) и файловый сервис (file-service) — Лабораторная №4
+
+- **3-брокерный кластер Kafka (KRaft):** `kafka-1`, `kafka-2`, `kafka-3` в `docker-compose.yml`.
+  Топики создаются в `kafka-init` с `partitions=3`, `replication-factor=3`, `min.insync.replicas=2`:
+  - `plant.moderation.v1` (+ `-dlt`): `PlantSubmitted`, `ModerationDecisionRecorded`, `PlantModerationDecided`
+  - `plant.lifecycle.v1` (+ `-dlt`): `RegisterPlantDeathRequested`, `ReleasePlantReservationRequested`, `PlantDied`
+  - `tournament.lifecycle.v1` (+ `-dlt`): `InvitationCreated`, `TournamentStarted`, `EntryEliminated`, `TournamentFinished`, `VotingWindowOpened`, `VotingWindowClosed`
+  - `media.claims.v1` (+ `-dlt`): `MediaClaimReleased`
+  - `notification.requests.v1` (+ `-dlt`): прямые запросы на уведомления
+- **Transactional Outbox + Consumer Inbox:** `plants-service`, `moderation-service`, `tournaments-service` пишут интеграционные события в `outbox_event` в одной БД-транзакции с агрегатом и публикуют через Kafka (`acks=all`, `enable.idempotence=true`); потребители (`plants-service`, `moderation-service`, `tournaments-service`, `feed-service`, `media-service`, `notification-service`) дедуплицируют события по `event_id` в `inbox_event` и отправляют сбойные сообщения в `-dlt` через `DeadLetterPublishingRecoverer`.
+- **`notification-service` (:8088):** сохраняет уведомления пользователей по событиям Kafka; REST API через gateway:
+  - `GET /api/v1/notifications?unreadOnly=false&page=0&size=20` (`X-Total-Count`)
+  - `GET /api/v1/notifications/unread-count`
+  - `POST /api/v1/notifications/{id}/read`
+  - `POST /api/v1/notifications/read-all`
+- **`file-service` (:8089):** отдельный микросервис для загрузки, хранения, получения метаданных и скачивания файлов (Clean Architecture, БД `files`, volume `file-storage`). `media-service` делегирует хранение байтов `file-service` (`plantarena.media.storage.mode=remote` в Compose). Публичный API через gateway:
+  - `POST /api/v1/storage/files` (`multipart/form-data`, до 20 MiB)
+  - `GET /api/v1/storage/files?page=0&size=20` (`X-Total-Count`)
+  - `GET /api/v1/storage/files/{id}` / `GET /api/v1/storage/files/{id}/metadata`
+  - `DELETE /api/v1/storage/files/{id}`
+- **Clean Architecture:** все доменные микросервисы (`identity`, `media`, `plants`, `moderation`, `geo`, `tournaments`, `feed`, `file`, `notification`) разделены на слои `domain` / `application` / `adapter` / `api` и проверяются ArchUnit-тестами `*LayerRulesTest`.
 
 ## Готовность лабы №2
 

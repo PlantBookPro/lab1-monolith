@@ -1,6 +1,8 @@
 package com.plantarena.tournaments.adapter.out.plants;
 
+import com.plantarena.shared.event.KafkaTopics;
 import com.plantarena.shared.web.ApiError;
+import com.plantarena.tournaments.adapter.out.events.OutboxIntegrationEventPublisher;
 import com.plantarena.tournaments.api.client.ApiErrorDecoder;
 import com.plantarena.tournaments.api.client.PlantsDirectoryClient;
 import com.plantarena.tournaments.application.ImageAlreadyReservedException;
@@ -8,15 +10,18 @@ import com.plantarena.tournaments.application.InvitedPlantNotFoundException;
 import com.plantarena.tournaments.application.PlantNotReservableException;
 import com.plantarena.tournaments.application.port.out.PlantEligibilityGateway;
 import feign.FeignException;
+import java.util.Map;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 @Component
 @RequiredArgsConstructor
 public class HttpPlantEligibility implements PlantEligibilityGateway {
 
     private final PlantsDirectoryClient plantsClient;
+    private final OutboxIntegrationEventPublisher outboxPublisher;
 
     @Override
     public UUID reserve(UUID ownerId, UUID plantId, UUID idempotencyKey) {
@@ -39,6 +44,14 @@ public class HttpPlantEligibility implements PlantEligibilityGateway {
 
     @Override
     public void release(UUID reservationId) {
+        if (TransactionSynchronizationManager.isActualTransactionActive()) {
+            outboxPublisher.enqueueCommand(
+                KafkaTopics.PLANT_LIFECYCLE_V1,
+                reservationId,
+                "ReleasePlantReservationRequested",
+                Map.of("reservationId", reservationId));
+            return;
+        }
         plantsClient.release(reservationId);
     }
 

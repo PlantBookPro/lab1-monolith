@@ -20,6 +20,7 @@ dependencies {
     implementation(libs.openfeign)
     implementation(libs.spring.boot.http.converter)
     implementation(libs.circuitbreaker)
+    implementation(libs.spring.boot.kafka)
     implementation(libs.onnxruntime)
     runtimeOnly(libs.postgresql)
 
@@ -30,6 +31,9 @@ dependencies {
     testImplementation(libs.spring.boot.webmvc.test)
     testImplementation(libs.spring.boot.jdbc.test)
     testImplementation(libs.testcontainers.postgresql)
+    testImplementation(libs.testcontainers.kafka)
+    testImplementation(libs.spring.boot.kafka.test)
+    testImplementation(libs.awaitility)
     testImplementation(libs.archunit)
     testCompileOnly("org.projectlombok:lombok")
     testAnnotationProcessor("org.projectlombok:lombok")

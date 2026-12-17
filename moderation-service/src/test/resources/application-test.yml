@@ -6,9 +6,15 @@ spring:
     enabled: true
     locations: classpath:db/migration
     schemas: moderation
+  kafka:
+    listener:
+      auto-startup: false
 eureka:
   client:
     enabled: false
 plantarena:
+  messaging:
+    kafka:
+      outbox-publisher-enabled: false
   moderation:
     model-path: build/models/mobilenetv2-1.0.onnx

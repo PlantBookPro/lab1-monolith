@@ -10,6 +10,9 @@ spring:
     enabled: true
     locations: classpath:db/migration
     schemas: tournaments
+  kafka:
+    listener:
+      auto-startup: false
   datasource:
     hikari:
       maximum-pool-size: 4
@@ -17,6 +20,9 @@ eureka:
   client:
     enabled: false
 plantarena:
+  messaging:
+    kafka:
+      outbox-publisher-enabled: false
   global:
     epoch-duration: 24h
     final-window-duration: 6h

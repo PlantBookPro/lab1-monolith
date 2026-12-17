@@ -147,3 +147,24 @@ commit и POST — компенсируется идемпотентностью
 Общие модули: `shared-lib` (security, ApiError, события — без веб-стека),
 `shared-web` (servlet-фильтры/обработчик), `shared-webflux` (reactive-аналоги)
 — ADR-017.
+
+## Расширение в лабе №4 (Kafka, уведомления и file-service)
+
+- **3-брокерный Kafka-кластер (KRaft):** `kafka-1`, `kafka-2`, `kafka-3` с
+  топиками `plant.moderation.v1`, `plant.lifecycle.v1`,
+  `tournament.lifecycle.v1`, `media.claims.v1`, `notification.requests.v1` и
+  `-dlt` (`partitions=3`, `replication-factor=3`, `min.insync.replicas=2`).
+- **Асинхронное межсервисное взаимодействие (Outbox → Kafka → Inbox):**
+  - `plants-service` → `moderation-service` (`PlantSubmitted` в `plant.moderation.v1` вместо polling)
+  - `moderation-service` → `plants-service` (`ModerationDecisionRecorded` в `plant.moderation.v1`)
+  - `plants-service` → `tournaments-service` & `notification-service` (`PlantModerationDecided` в `plant.moderation.v1`)
+  - `tournaments-service` → `plants-service` (`RegisterPlantDeathRequested`, `ReleasePlantReservationRequested` в `plant.lifecycle.v1`)
+  - `plants-service` → `notification-service` (`PlantDied` в `plant.lifecycle.v1`)
+  - `tournaments-service` → `feed-service` (`VotingWindowOpened`, `VotingWindowClosed` в `tournament.lifecycle.v1`)
+  - `tournaments-service` → `notification-service` (`InvitationCreated`, `TournamentStarted`, `EntryEliminated`, `TournamentFinished` в `tournament.lifecycle.v1`)
+  - `plants-service` → `media-service` (`MediaClaimReleased` в `media.claims.v1`)
+- **`notification-service` (`:8088`, БД `notifications`):** потребляет события
+  из Kafka с дедупликацией по `inbox_event` и отдаёт `/api/v1/notifications/**` через Gateway.
+- **`file-service` (`:8089`, БД `files`):** выделенный сервис загрузки,
+  хранения и получения файлов (`/api/v1/storage/files/**` и `/internal/storage/files/**`);
+  `media-service` делегирует хранение байтов через `RemoteFileServiceStorage`.

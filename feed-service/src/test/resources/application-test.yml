@@ -10,6 +10,9 @@ spring:
     enabled: true
     locations: classpath:db/migration
     schemas: feed
+  kafka:
+    listener:
+      auto-startup: false
   datasource:
     hikari:
       maximum-pool-size: 4
