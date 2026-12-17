@@ -1,6 +1,5 @@
 package com.plantarena.tournaments.application;
 
-import com.plantarena.tournaments.application.policy.TournamentsAccessPolicy;
 import com.plantarena.tournaments.application.usecase.VotingQueryService;
 import com.plantarena.shared.security.AppRole;
 import com.plantarena.shared.security.CurrentActor;
@@ -44,7 +43,7 @@ class VotingQueryServiceTest {
         new InMemoryTournamentEntryRepository();
     private final InMemoryVotingWindowRepository windows = new InMemoryVotingWindowRepository();
     private final VotingQueryService service = new VotingQueryService(tournaments, invitations,
-        entries, windows, new TournamentsAccessPolicy());
+        entries, windows);
 
     private UUID tournamentId;
     private UUID entry1;

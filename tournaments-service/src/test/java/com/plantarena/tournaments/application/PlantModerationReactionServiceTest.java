@@ -1,6 +1,5 @@
 package com.plantarena.tournaments.application;
 
-import com.plantarena.tournaments.application.policy.TournamentsAccessPolicy;
 import com.plantarena.tournaments.application.usecase.PlantModerationReactionService;
 import com.plantarena.tournaments.application.usecase.TournamentAdministrationService;
 import com.plantarena.shared.security.CurrentActor;
@@ -31,11 +30,10 @@ class PlantModerationReactionServiceTest {
     private final InMemoryInvitationRepository invitations =
         new InMemoryInvitationRepository(tournaments);
     private final FakePlantEligibilityGateway eligibility = new FakePlantEligibilityGateway();
-    private final TournamentsAccessPolicy accessPolicy = new TournamentsAccessPolicy();
     private final Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
     private final TournamentAdministrationService administration =
         new TournamentAdministrationService(tournaments, new InMemoryTagRepository(),
-            invitations, eligibility, accessPolicy, clock);
+            invitations, eligibility, clock);
     private final PlantModerationReactionService service =
         new PlantModerationReactionService(tournaments, invitations, eligibility, clock);
 

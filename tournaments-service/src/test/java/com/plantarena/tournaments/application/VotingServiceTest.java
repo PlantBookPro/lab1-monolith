@@ -1,6 +1,5 @@
 package com.plantarena.tournaments.application;
 
-import com.plantarena.tournaments.application.policy.TournamentsAccessPolicy;
 import com.plantarena.tournaments.application.usecase.VotingService;
 import com.plantarena.shared.security.AppRole;
 import com.plantarena.shared.security.CurrentActor;
@@ -50,7 +49,7 @@ class VotingServiceTest {
         Duration.ofHours(24), 10, 30);
     private final RecordingAbuseSignals abuseSignals = new RecordingAbuseSignals();
     private final VotingService service = new VotingService(windows, tournaments, invitations,
-        entries, guestSessions, new TournamentsAccessPolicy(), rateLimiter, guestSettings,
+        entries, guestSessions, rateLimiter, guestSettings,
         abuseSignals, clock);
 
     private UUID tournamentId;
@@ -279,7 +278,7 @@ class VotingServiceTest {
             NOW, Duration.ofHours(1)));
         GuestSessionsSettings limit1 = new GuestSessionsSettings(Duration.ofHours(24), 10, 1);
         VotingService limited = new VotingService(windows, tournaments, invitations, entries,
-            guestSessions, new TournamentsAccessPolicy(), rateLimiter, limit1,
+            guestSessions, rateLimiter, limit1,
             abuseSignals, clock);
 
         limited.cast(CurrentActor.guest(), token, globalWindowId, globalEntryId, "LIKE");

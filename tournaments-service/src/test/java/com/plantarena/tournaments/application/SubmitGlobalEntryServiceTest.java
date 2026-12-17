@@ -1,6 +1,6 @@
 package com.plantarena.tournaments.application;
 
-import com.plantarena.tournaments.application.policy.TournamentsAccessPolicy;
+import com.plantarena.shared.transaction.TransactionExecutor;
 import com.plantarena.tournaments.application.usecase.SubmitGlobalEntryService;
 import com.plantarena.shared.security.AppRole;
 import com.plantarena.shared.security.CurrentActor;
@@ -35,8 +35,8 @@ class SubmitGlobalEntryServiceTest {
     private final FakePlantEligibilityGateway eligibility = new FakePlantEligibilityGateway();
     private final InMemoryTournamentEntryRepository entries = new InMemoryTournamentEntryRepository();
     private final SubmitGlobalEntryService service = new SubmitGlobalEntryService(
-        plants, locations, eligibility, entries, new TournamentsAccessPolicy(),
-        Clock.fixed(NOW, ZoneOffset.UTC), txTemplate());
+        plants, locations, eligibility, entries,
+        Clock.fixed(NOW, ZoneOffset.UTC), TransactionExecutor.direct());
 
     @Test
     @DisplayName("одобренное растение + координаты → QUEUED, резерв с idempotency key = entryId")
@@ -107,15 +107,4 @@ class SubmitGlobalEntryServiceTest {
         return new CurrentActor(userId, Set.of(AppRole.USER), false);
     }
 
-    /** TransactionTemplate без менеджера транзакций: выполняет действие сразу (unit). */
-    private org.springframework.transaction.support.TransactionTemplate txTemplate() {
-        return new org.springframework.transaction.support.TransactionTemplate() {
-            @Override
-            public <T> T execute(
-                org.springframework.transaction.support.TransactionCallback<T> action) {
-                return action.doInTransaction(
-                    new org.springframework.transaction.support.SimpleTransactionStatus());
-            }
-        };
-    }
 }

@@ -1,6 +1,6 @@
 package com.plantarena.tournaments.application;
 
-import com.plantarena.tournaments.application.policy.TournamentsAccessPolicy;
+import com.plantarena.shared.transaction.TransactionExecutor;
 import com.plantarena.tournaments.application.usecase.StartTournamentService;
 import com.plantarena.tournaments.application.usecase.TournamentAdministrationService;
 import com.plantarena.shared.security.AppRole;
@@ -47,28 +47,16 @@ class StartTournamentServiceTest {
     private final FakePlantEligibilityGateway eligibility = new FakePlantEligibilityGateway();
     private final FakeEventPublisher events = new FakeEventPublisher();
     private final Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
-    private final TournamentsAccessPolicy accessPolicy = new TournamentsAccessPolicy();
     private final TournamentAdministrationService administration =
         new TournamentAdministrationService(tournaments, new InMemoryTagRepository(),
-            invitations, eligibility, accessPolicy, clock);
+            invitations, eligibility, clock);
     private final StartTournamentService service = new StartTournamentService(tournaments,
-        invitations, entries, windows, eligibility, accessPolicy, events, clock,
-        transactionTemplate());
+        invitations, entries, windows, eligibility, events, clock,
+        TransactionExecutor.direct());
 
     private final UUID organizerId = UUID.randomUUID();
     private final CurrentActor organizer =
         CurrentActor.identified(organizerId, Set.of(AppRole.USER, AppRole.MODERATOR));
-
-    /** TransactionTemplate без менеджера транзакций: выполняет действие сразу (unit). */
-    private org.springframework.transaction.support.TransactionTemplate transactionTemplate() {
-        return new org.springframework.transaction.support.TransactionTemplate() {
-            @Override
-            public void executeWithoutResult(java.util.function.Consumer<
-                    org.springframework.transaction.TransactionStatus> action) {
-                action.accept(new org.springframework.transaction.support.SimpleTransactionStatus());
-            }
-        };
-    }
 
     private UUID openTournament(Instant deadline) {
         UUID tournamentId = administration.create(organizer,
@@ -136,8 +124,8 @@ class StartTournamentServiceTest {
             .isInstanceOf(TournamentStateConflictException.class); // до дедлайна
 
         StartTournamentService afterDeadline = new StartTournamentService(tournaments,
-            invitations, entries, windows, eligibility, accessPolicy, events,
-            Clock.fixed(NOW.plusSeconds(7200), ZoneOffset.UTC), transactionTemplate());
+            invitations, entries, windows, eligibility, events,
+            Clock.fixed(NOW.plusSeconds(7200), ZoneOffset.UTC), TransactionExecutor.direct());
         assertThat(afterDeadline.start(organizer, tournamentId).status()).isEqualTo("RUNNING");
 
         assertThatThrownBy(() -> afterDeadline.start(organizer, tournamentId))

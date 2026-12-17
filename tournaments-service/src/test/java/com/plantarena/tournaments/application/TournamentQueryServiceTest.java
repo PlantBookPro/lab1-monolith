@@ -1,6 +1,5 @@
 package com.plantarena.tournaments.application;
 
-import com.plantarena.tournaments.application.policy.TournamentsAccessPolicy;
 import com.plantarena.tournaments.application.usecase.TournamentQueryService;
 import com.plantarena.shared.security.AppRole;
 import com.plantarena.shared.security.CurrentActor;
@@ -36,7 +35,7 @@ class TournamentQueryServiceTest {
     private final InMemoryTournamentEntryRepository entries =
         new InMemoryTournamentEntryRepository(tournaments);
     private final TournamentQueryService service = new TournamentQueryService(tournaments,
-        invitations, entries, new TournamentsAccessPolicy());
+        invitations, entries);
 
     private final UUID organizerId = UUID.randomUUID();
     private final CurrentActor organizer = CurrentActor.identified(organizerId, Set.of(AppRole.USER));

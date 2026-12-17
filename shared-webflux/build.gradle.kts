@@ -10,6 +10,8 @@ dependencyManagement {
 }
 
 dependencies {
+    testImplementation(libs.spring.boot.test)
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     api(project(":shared-lib"))
     api("org.springframework:spring-context")
     api("org.springframework:spring-tx")

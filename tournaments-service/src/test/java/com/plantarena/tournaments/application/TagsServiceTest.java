@@ -1,6 +1,5 @@
 package com.plantarena.tournaments.application;
 
-import com.plantarena.tournaments.application.policy.TournamentsAccessPolicy;
 import com.plantarena.tournaments.application.usecase.TagsService;
 import com.plantarena.shared.security.AccessDeniedException;
 import com.plantarena.shared.security.AppRole;
@@ -31,7 +30,7 @@ class TagsServiceTest {
     private final InMemoryTagRepository tags = new InMemoryTagRepository(tournaments);
     private final TournamentRepository tournamentRepository = tournaments;
     private final TagsUseCase service = new TagsService(tags, tournamentRepository,
-        new TournamentsAccessPolicy(), Clock.fixed(NOW, ZoneOffset.UTC));
+        Clock.fixed(NOW, ZoneOffset.UTC));
 
     private final UUID adminId = UUID.randomUUID();
     private final CurrentActor admin =

@@ -1,6 +1,5 @@
 package com.plantarena.tournaments.application;
 
-import com.plantarena.tournaments.application.policy.TournamentsAccessPolicy;
 import com.plantarena.tournaments.application.usecase.TournamentAdministrationService;
 import com.plantarena.shared.security.AccessDeniedException;
 import com.plantarena.shared.security.AppRole;
@@ -38,7 +37,7 @@ class TournamentAdministrationServiceTest {
     private final InMemoryTagRepository tags = new InMemoryTagRepository();
     private final FakePlantEligibilityGateway eligibility = new FakePlantEligibilityGateway();
     private final TournamentAdministrationService service = new TournamentAdministrationService(
-        tournaments, tags, invitations, eligibility, new TournamentsAccessPolicy(),
+        tournaments, tags, invitations, eligibility,
         Clock.fixed(NOW, ZoneOffset.UTC));
 
     private final UUID organizerId = UUID.randomUUID();

@@ -81,6 +81,9 @@ Config Server читает `config-repo/<имя-сервиса>/application.yml`
 ```
 
 HTML-отчёт JaCoCo: `build/reports/jacoco/aggregate/html/index.html`.
+Корневая задача `check` запускает `verifyCoverage` и требует покрытия строк
+строго выше 70% в каждом Java-модуле. Покрытие учитывает unit- и интеграционные
+тесты всех модулей, в том числе вызовы общих библиотек из тестов сервисов.
 
 По умолчанию Gradle использует публичные репозитории. Корпоративное зеркало
 можно задать через `PLANTARENA_REPOSITORY_URL` или

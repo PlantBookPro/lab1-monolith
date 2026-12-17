@@ -1,6 +1,5 @@
 package com.plantarena.tournaments.application;
 
-import com.plantarena.tournaments.application.policy.TournamentsAccessPolicy;
 import com.plantarena.tournaments.application.usecase.GlobalQueryService;
 import com.plantarena.shared.security.AppRole;
 import com.plantarena.shared.security.CurrentActor;
@@ -43,7 +42,7 @@ class GlobalQueryServiceTest {
     private final InMemoryTournamentEntryRepository entries = new InMemoryTournamentEntryRepository();
     private final GlobalQueryService service = new GlobalQueryService(windows, epochs, entries,
         new GlobalCompetitionSettings(Duration.ofHours(24), Duration.ofHours(6)),
-        new TournamentsAccessPolicy(), Clock.fixed(NOW, ZoneOffset.UTC));
+        Clock.fixed(NOW, ZoneOffset.UTC));
 
     @Test
     @DisplayName("кластеры текущей эпохи: clusterId/ключ/окно/состав, X-Total-Count")

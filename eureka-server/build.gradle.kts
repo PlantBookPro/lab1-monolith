@@ -12,6 +12,8 @@ dependencyManagement {
 }
 
 dependencies {
+    testImplementation(libs.spring.boot.test)
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     implementation(libs.eureka.server)
     implementation(libs.spring.boot.actuator)
 }

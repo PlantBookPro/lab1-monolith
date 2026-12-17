@@ -1,6 +1,6 @@
 package com.plantarena.tournaments.application;
 
-import com.plantarena.tournaments.application.policy.TournamentsAccessPolicy;
+import com.plantarena.shared.transaction.TransactionExecutor;
 import com.plantarena.tournaments.application.usecase.WithdrawGlobalEntryService;
 import com.plantarena.shared.security.AppRole;
 import com.plantarena.shared.security.CurrentActor;
@@ -28,7 +28,7 @@ class WithdrawGlobalEntryServiceTest {
     private final FakePlantEligibilityGateway eligibility = new FakePlantEligibilityGateway();
     private final InMemoryTournamentEntryRepository entries = new InMemoryTournamentEntryRepository();
     private final WithdrawGlobalEntryService service = new WithdrawGlobalEntryService(
-        entries, eligibility, new TournamentsAccessPolicy(), txTemplate());
+        entries, eligibility, TransactionExecutor.direct());
 
     @Test
     @DisplayName("QUEUED → WITHDRAWN, резерв освобождается")
@@ -69,14 +69,4 @@ class WithdrawGlobalEntryServiceTest {
         return new CurrentActor(userId, Set.of(AppRole.USER), false);
     }
 
-    /** TransactionTemplate без менеджера транзакций: выполняет действие сразу (unit). */
-    private org.springframework.transaction.support.TransactionTemplate txTemplate() {
-        return new org.springframework.transaction.support.TransactionTemplate() {
-            @Override
-            public void executeWithoutResult(java.util.function.Consumer<
-                    org.springframework.transaction.TransactionStatus> action) {
-                action.accept(new org.springframework.transaction.support.SimpleTransactionStatus());
-            }
-        };
-    }
 }
