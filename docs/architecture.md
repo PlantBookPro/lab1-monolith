@@ -165,9 +165,10 @@ commit и POST — компенсируется идемпотентностью
   - `plants-service` → `media-service` (`MediaClaimPublicityUpdated`, `MediaClaimReleased` в `media.claims.v1`)
 - **`notification-service` (`:8088`, БД `notifications`):** потребляет события
   из Kafka с дедупликацией по `inbox_event` и отдаёт `/api/v1/notifications/**` через Gateway.
-- **`file-service` (`:8089`, БД `files`):** выделенный сервис загрузки,
-  хранения и получения файлов (`/api/v1/storage/files/**` и `/internal/storage/files/**`);
-  `media-service` делегирует хранение байтов через `RemoteFileServiceStorage`.
+- **`file-service` (`:8089`, БД `files` + MinIO S3):** выделенный сервис загрузки,
+  хранения и получения файлов (`/api/v1/storage/files/**` и `/internal/storage/files/**`),
+  хранящий бинарные объекты (включая изображения растений) в S3-бакете `plant-arena-files`
+  (MinIO `:9000`); `media-service` делегирует хранение байтов через `RemoteFileServiceStorage`.
 
 ### Диаграмма потоков через Kafka (лаба №4)
 
@@ -231,7 +232,7 @@ flowchart TB
     gw --> notif["notification-service :8088"]
 
     identity <-->|"JDBC"| db_id[("DB: identity")]
-    files <-->|"JDBC + Disk"| db_files[("DB: files + Volume")]
+    files <-->|"JDBC + S3 API"| db_files[("DB: files + MinIO S3")]
     media <-->|"JDBC"| db_media[("DB: media")]
     plants <-->|"JDBC"| db_plants[("DB: plants")]
     mod["moderation-service :8084"] <-->|"JDBC"| db_mod[("DB: moderation")]

@@ -110,14 +110,14 @@
 
       // Row 1 Services
       { id: 'identity', x: 24, y: 112, w: 185, h: 68, kind: 'svc', title: 'identity-service', sub: ':8081 · JWT, роли, профили', info: 'Историк пользователей, BCrypt-пароли, JWT-выдача и проверка актёра для всех сервисов.' },
-      { id: 'files', x: 244, y: 112, w: 185, h: 68, kind: 'svc', title: 'file-service (NEW)', sub: ':8089 · Загрузка / выдача', info: 'Новый сервис для загрузки, хранения и скачивания файлов (/api/v1/storage/files и /internal/storage/files).' },
+      { id: 'files', x: 244, y: 112, w: 185, h: 68, kind: 'svc', title: 'file-service (NEW)', sub: ':8089 · Загрузка / S3', info: 'Новый сервис для загрузки, хранения и скачивания файлов в MinIO S3 (/api/v1/storage/files и /internal/storage/files).' },
       { id: 'media', x: 464, y: 112, w: 185, h: 68, kind: 'svc', title: 'media-service', sub: ':8082 · Ассеты, отпечатки', info: 'Проверяет JPEG/PNG, строит ImageFingerprint, хранит байты через file-service и слушает media.claims.v1.' },
       { id: 'plants', x: 684, y: 112, w: 205, h: 68, kind: 'svc', title: 'plants-service', sub: ':8083 · Растения, резервы', info: 'Публикует события через Outbox в Kafka и принимает решения модерации / гибели / снятия резерва из Kafka.' },
       { id: 'moderation', x: 924, y: 112, w: 232, h: 68, kind: 'svc', title: 'moderation-service', sub: ':8084 · ONNX MobileNetV2', info: 'Слушает PlantSubmitted в Kafka, классифицирует фото (забирая байты из media) и пишет решение в Outbox → Kafka.' },
 
       // Row 1 DBs
       { id: 'db_identity', x: 44, y: 214, w: 145, h: 42, kind: 'db', title: 'DB: identity', sub: 'app_user, role', info: 'PostgreSQL база identity.' },
-      { id: 'db_files', x: 244, y: 214, w: 185, h: 42, kind: 'db', title: 'DB: files + Disk Volume', sub: 'stored_file · /storage/files', info: 'Метаданные в PostgreSQL (files) + бинарные файлы в Docker volume file-storage.' },
+      { id: 'db_files', x: 244, y: 214, w: 185, h: 42, kind: 'db', title: 'DB: files + MinIO S3', sub: 'stored_file · bucket plant-arena-files', info: 'Метаданные в PostgreSQL (files) + изображения и файлы в S3-бакете MinIO (:9000).' },
       { id: 'db_media', x: 484, y: 214, w: 145, h: 42, kind: 'db', title: 'DB: media', sub: 'media_asset, claim, inbox', info: 'PostgreSQL база media + таблица inbox_event.' },
       { id: 'db_plants', x: 699, y: 214, w: 175, h: 42, kind: 'db', title: 'DB: plants', sub: 'plant, outbox, inbox', info: 'PostgreSQL база plants + outbox_event + inbox_event.' },
       { id: 'db_moderation', x: 945, y: 214, w: 190, h: 42, kind: 'db', title: 'DB: moderation', sub: 'job, outbox, inbox', info: 'PostgreSQL база moderation + outbox_event + inbox_event.' },
@@ -155,7 +155,7 @@
 
       // DB Connections
       { from: 'identity', to: 'db_identity', type: 'db', label: 'JDBC', pts: [[116, 180], [116, 214]] },
-      { from: 'files', to: 'db_files', type: 'db', label: 'JDBC + IO', pts: [[336, 180], [336, 214]] },
+      { from: 'files', to: 'db_files', type: 'db', label: 'JDBC + S3 API (MinIO)', pts: [[336, 180], [336, 214]] },
       { from: 'media', to: 'db_media', type: 'db', label: 'JDBC', pts: [[556, 180], [556, 214]] },
       { from: 'plants', to: 'db_plants', type: 'db', label: 'JDBC', pts: [[786, 180], [786, 214]] },
       { from: 'moderation', to: 'db_moderation', type: 'db', label: 'JDBC', pts: [[1040, 180], [1040, 214]] },

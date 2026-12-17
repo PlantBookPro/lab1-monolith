@@ -20,6 +20,7 @@ dependencies {
     implementation(libs.openfeign)
     implementation(libs.spring.boot.http.converter)
     implementation(libs.circuitbreaker)
+    implementation(libs.aws.s3)
     runtimeOnly(libs.postgresql)
 
     compileOnly("org.projectlombok:lombok")

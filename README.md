@@ -266,7 +266,7 @@ WebFlux+JPA через `Blocking` (tournaments), R2DBC (geo), WebFlux+JdbcClient
   - `GET /api/v1/notifications/unread-count`
   - `POST /api/v1/notifications/{id}/read`
   - `POST /api/v1/notifications/read-all`
-- **`file-service` (:8089):** отдельный микросервис для загрузки, хранения, получения метаданных и скачивания файлов (Clean Architecture, БД `files`, volume `file-storage`). `media-service` делегирует хранение байтов `file-service` (`plantarena.media.storage.mode=remote` в Compose). Публичный API через gateway:
+- **`file-service` (:8089):** отдельный микросервис для загрузки, хранения, получения метаданных и скачивания файлов (Clean Architecture, БД `files`, S3-совместимое хранилище MinIO `:9000` / консоль `:9001`, бакет `plant-arena-files`). `media-service` делегирует хранение байтов и изображений растений `file-service` (`plantarena.media.storage.mode=remote` в Compose). Публичный API через gateway:
   - `POST /api/v1/storage/files` (`multipart/form-data`, до 20 MiB)
   - `GET /api/v1/storage/files?page=0&size=20` (`X-Total-Count`)
   - `GET /api/v1/storage/files/{id}` / `GET /api/v1/storage/files/{id}/metadata`

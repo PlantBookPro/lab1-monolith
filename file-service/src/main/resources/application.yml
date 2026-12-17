@@ -32,4 +32,11 @@ management:
 plantarena:
   files:
     storage:
+      mode: ${FILE_STORAGE_MODE:local}
       root: ${FILE_STORAGE_ROOT:./storage/files}
+      s3:
+        endpoint: ${S3_ENDPOINT:http://localhost:9000}
+        access-key: ${S3_ACCESS_KEY:minioadmin}
+        secret-key: ${S3_SECRET_KEY:minioadmin}
+        bucket: ${S3_BUCKET:plant-arena-files}
+        region: ${S3_REGION:us-east-1}
