@@ -26,7 +26,7 @@ public class MediaKafkaConsumer {
     public void onMediaClaims(String message) {
         JsonNode root = objectMapper.readTree(message);
         String eventType = root.path("eventType").asString();
-        if (!"MediaClaimReleased".equals(eventType)) {
+        if (!"MediaClaimReleased".equals(eventType) && !"MediaClaimPublicityUpdated".equals(eventType)) {
             return;
         }
         UUID eventId = UUID.fromString(root.path("eventId").asString());
@@ -38,7 +38,12 @@ public class MediaKafkaConsumer {
             if (!inboxStore.tryMarkProcessed(eventId, eventType, clock.instant())) {
                 return;
             }
-            mediaAssetClaims.release(assetId, plantId);
+            if ("MediaClaimReleased".equals(eventType)) {
+                mediaAssetClaims.release(assetId, plantId);
+            } else {
+                boolean publiclyVisible = payload.path("publiclyVisible").asBoolean(true);
+                mediaAssetClaims.claim(assetId, plantId, publiclyVisible);
+            }
         });
     }
 }

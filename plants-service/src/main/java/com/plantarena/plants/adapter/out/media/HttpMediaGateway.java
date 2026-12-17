@@ -34,6 +34,14 @@ public class HttpMediaGateway implements MediaAssetsGateway, MediaAssetClaimsGat
 
     @Override
     public void claim(UUID assetId, UUID plantId, boolean publiclyVisible) {
+        if (publiclyVisible && TransactionSynchronizationManager.isActualTransactionActive()) {
+            outboxPublisher.enqueueCommand(
+                KafkaTopics.MEDIA_CLAIMS_V1,
+                assetId,
+                "MediaClaimPublicityUpdated",
+                Map.of("assetId", assetId, "plantId", plantId, "publiclyVisible", true));
+            return;
+        }
         try {
             mediaClient.claim(assetId, new MediaDirectoryClient.ClaimRequest(plantId, publiclyVisible));
         } catch (FeignException.Conflict e) {
