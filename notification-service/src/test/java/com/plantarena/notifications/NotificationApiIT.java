@@ -1,7 +1,7 @@
 package com.plantarena.notifications;
 
 import com.jayway.jsonpath.JsonPath;
-import com.plantarena.notifications.application.port.in.RecordNotificationUseCase;
+import com.plantarena.notifications.application.usecase.RecordNotificationUseCase;
 import com.plantarena.notifications.domain.NotificationType;
 import com.plantarena.support.AbstractIntegrationTest;
 import java.util.UUID;

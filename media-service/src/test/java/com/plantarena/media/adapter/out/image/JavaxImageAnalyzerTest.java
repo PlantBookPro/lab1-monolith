@@ -1,5 +1,6 @@
 package com.plantarena.media.adapter.out.image;
 
+import com.plantarena.media.infrastructure.image.JavaxImageAnalyzer;
 import com.plantarena.media.domain.ImageFormat;
 import com.plantarena.media.domain.ImageResolutionTooHighException;
 import com.plantarena.media.domain.UnsupportedImageFormatException;

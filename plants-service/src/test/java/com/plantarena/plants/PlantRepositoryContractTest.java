@@ -3,7 +3,7 @@ package com.plantarena.plants;
 import com.plantarena.plants.domain.ImageFingerprint;
 import com.plantarena.plants.domain.ModerationStatus;
 import com.plantarena.plants.domain.Plant;
-import com.plantarena.plants.domain.PlantRepository;
+import com.plantarena.plants.application.gateway.PlantRepository;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;

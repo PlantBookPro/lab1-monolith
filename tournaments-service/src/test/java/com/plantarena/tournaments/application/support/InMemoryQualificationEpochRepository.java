@@ -2,7 +2,7 @@ package com.plantarena.tournaments.application.support;
 
 import com.plantarena.tournaments.domain.EpochStatus;
 import com.plantarena.tournaments.domain.QualificationEpoch;
-import com.plantarena.tournaments.domain.QualificationEpochRepository;
+import com.plantarena.tournaments.application.gateway.QualificationEpochRepository;
 import java.util.Comparator;
 import java.util.Map;
 import java.util.Optional;

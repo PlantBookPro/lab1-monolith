@@ -1,6 +1,6 @@
 package com.plantarena.media.application.support;
 
-import com.plantarena.media.domain.FileStorage;
+import com.plantarena.media.application.gateway.FileStorage;
 import com.plantarena.media.domain.ImageFormat;
 import java.util.ArrayList;
 import java.util.List;

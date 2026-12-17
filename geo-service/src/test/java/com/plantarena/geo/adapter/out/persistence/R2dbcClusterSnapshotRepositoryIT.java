@@ -1,5 +1,6 @@
 package com.plantarena.geo.adapter.out.persistence;
 
+import com.plantarena.geo.infrastructure.persistence.R2dbcClusterSnapshotRepository;
 import com.plantarena.geo.domain.ClusterMember;
 import com.plantarena.geo.domain.ClusterSnapshot;
 import com.plantarena.support.PostgresSupport;

@@ -1,6 +1,6 @@
 package com.plantarena.moderation.application.support;
 
-import com.plantarena.moderation.application.port.out.MediaContentGateway;
+import com.plantarena.moderation.application.gateway.MediaContentGateway;
 import java.util.Optional;
 import java.util.UUID;
 

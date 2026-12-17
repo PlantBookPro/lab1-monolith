@@ -1,7 +1,7 @@
 package com.plantarena.tournaments.application.support;
 
 import com.plantarena.tournaments.GuestSessionRepositoryContractTest;
-import com.plantarena.tournaments.domain.GuestSessionRepository;
+import com.plantarena.tournaments.application.gateway.GuestSessionRepository;
 
 /** In-memory-наследник контракта GuestSessionRepository. */
 class InMemoryGuestSessionRepositoryContractTest extends GuestSessionRepositoryContractTest {

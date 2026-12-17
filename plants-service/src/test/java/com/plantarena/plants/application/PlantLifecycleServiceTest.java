@@ -1,5 +1,6 @@
 package com.plantarena.plants.application;
 
+import com.plantarena.plants.application.usecase.PlantLifecycleService;
 import com.plantarena.plants.api.PlantLifecycle;
 import com.plantarena.plants.api.PlantNotFoundException;
 import com.plantarena.plants.api.event.PlantDiedEvent;
@@ -9,7 +10,7 @@ import com.plantarena.plants.application.support.InMemoryPlantRepository;
 import com.plantarena.plants.domain.ImageFingerprint;
 import com.plantarena.plants.domain.ImageReusePolicy;
 import com.plantarena.plants.domain.Plant;
-import com.plantarena.plants.domain.PlantRepository;
+import com.plantarena.plants.application.gateway.PlantRepository;
 import com.plantarena.plants.domain.RestrictionKind;
 import java.time.Clock;
 import java.time.Duration;

@@ -8,49 +8,42 @@ import com.tngtech.archunit.lang.ArchRule;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
-/**
- * Правила слоёв контекста geo внутри geo-service. Исключение против
- * классического правила «домен не знает об инфраструктуре»: домену разрешён
- * reactor.core — реактивный порт ClusterSnapshotRepository возвращает
- * Mono/Flux, и это осознанный компромисс полностью реактивного сервиса
- * (Task 10, WebFlux + R2DBC).
- */
 @AnalyzeClasses(packages = "com.plantarena", importOptions = ImportOption.DoNotIncludeTests.class)
 public class GeoLayerRulesTest {
 
     private static final String CTX = "com.plantarena.geo";
 
     @ArchTest
-    static void слои_внутри_контекста_соблюдают_иерархию(JavaClasses classes) {
+    static void слои_чистой_архитектуры_соблюдают_правило_зависимостей(JavaClasses classes) {
         ArchRule domainIsolated = noClasses()
             .that().resideInAPackage(CTX + ".domain..")
             .should().dependOnClassesThat().resideInAnyPackage(
-                CTX + ".application..", CTX + ".adapter..", CTX + ".api..");
+                CTX + ".application..", CTX + ".presentation..", CTX + ".infrastructure..", CTX + ".api..");
         domainIsolated.check(classes);
 
         ArchRule applicationIsolated = noClasses()
             .that().resideInAPackage(CTX + ".application..")
-            .should().dependOnClassesThat().resideInAPackage(CTX + ".adapter..");
+            .should().dependOnClassesThat().resideInAnyPackage(
+                CTX + ".presentation..", CTX + ".infrastructure..");
         applicationIsolated.check(classes);
 
         ArchRule apiIsolated = noClasses()
             .that().resideInAPackage(CTX + ".api..")
-            .should().dependOnClassesThat().resideInAnyPackage(CTX + ".domain..", CTX + ".adapter..");
+            .should().dependOnClassesThat().resideInAnyPackage(
+                CTX + ".domain..", CTX + ".presentation..", CTX + ".infrastructure..");
         apiIsolated.check(classes);
     }
 
     @ArchTest
-    static void домен_не_знает_об_инфраструктуре_кроме_reactor(JavaClasses classes) {
-        // Исключение: reactor.core разрешён домену — реактивный порт
-        // ClusterSnapshotRepository (Mono/Flux) живёт в пакете domain.
+    static void домен_и_application_не_зависят_от_spring(JavaClasses classes) {
         noClasses()
-            .that().resideInAPackage(CTX + ".domain..")
+            .that().resideInAnyPackage(CTX + ".domain..", CTX + ".application..")
             .should().dependOnClassesThat().resideInAnyPackage(
                 "org.springframework..",
                 "jakarta.persistence..",
                 "com.fasterxml..",
                 "java.net.http..")
-            .because("домен изолирован; reactor.core — задокументированное исключение")
+            .because("domain и application не зависят от фреймворков; reactor.core разрешён application в реактивном стеке")
             .check(classes);
     }
 
@@ -63,10 +56,10 @@ public class GeoLayerRulesTest {
     }
 
     @ArchTest
-    static void r2dbc_доступен_только_в_adapter_out_persistence(JavaClasses classes) {
+    static void r2dbc_доступен_только_в_infrastructure_persistence(JavaClasses classes) {
         noClasses()
             .that().resideInAPackage(CTX + "..")
-            .and().resideOutsideOfPackage(CTX + ".adapter.out.persistence..")
+            .and().resideOutsideOfPackage(CTX + ".infrastructure.persistence..")
             .should().dependOnClassesThat().resideInAnyPackage(
                 "org.springframework.r2dbc..", "org.springframework.data..")
             .check(classes);
@@ -75,8 +68,8 @@ public class GeoLayerRulesTest {
     @ArchTest
     static void контроллеры_не_обращаются_к_репозиториям(JavaClasses classes) {
         noClasses()
-            .that().resideInAPackage(CTX + ".adapter.in.web..")
-            .should().dependOnClassesThat().resideInAPackage(CTX + ".adapter.out.persistence..")
+            .that().resideInAPackage(CTX + ".presentation.web..")
+            .should().dependOnClassesThat().resideInAPackage(CTX + ".infrastructure.persistence..")
             .check(classes);
     }
 

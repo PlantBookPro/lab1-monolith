@@ -5,7 +5,7 @@ import com.plantarena.tournaments.domain.RoundElimination;
 import com.plantarena.tournaments.domain.VoteValue;
 import com.plantarena.tournaments.domain.VotingSubject;
 import com.plantarena.tournaments.domain.VotingWindow;
-import com.plantarena.tournaments.domain.VotingWindowRepository;
+import com.plantarena.tournaments.application.gateway.VotingWindowRepository;
 import com.plantarena.tournaments.domain.WindowParticipant;
 import com.plantarena.tournaments.domain.WindowScope;
 import com.plantarena.tournaments.domain.WindowStatus;

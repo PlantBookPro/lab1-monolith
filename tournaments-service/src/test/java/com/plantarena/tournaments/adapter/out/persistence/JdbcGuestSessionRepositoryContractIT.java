@@ -1,8 +1,9 @@
 package com.plantarena.tournaments.adapter.out.persistence;
 
+import com.plantarena.tournaments.infrastructure.persistence.JdbcGuestSessionRepository;
 import com.plantarena.support.PostgresSupport;
 import com.plantarena.tournaments.GuestSessionRepositoryContractTest;
-import com.plantarena.tournaments.domain.GuestSessionRepository;
+import com.plantarena.tournaments.application.gateway.GuestSessionRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -1,5 +1,6 @@
 package com.plantarena.media.domain;
 
+import com.plantarena.media.domain.ImageFingerprinter;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;

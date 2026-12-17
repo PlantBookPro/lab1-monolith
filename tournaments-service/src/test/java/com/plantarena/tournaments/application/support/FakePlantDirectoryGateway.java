@@ -1,6 +1,6 @@
 package com.plantarena.tournaments.application.support;
 
-import com.plantarena.tournaments.application.port.out.PlantDirectoryGateway;
+import com.plantarena.tournaments.application.gateway.PlantDirectoryGateway;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;

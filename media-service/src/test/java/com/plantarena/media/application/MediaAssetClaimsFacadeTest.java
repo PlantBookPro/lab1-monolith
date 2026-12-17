@@ -1,5 +1,6 @@
 package com.plantarena.media.application;
 
+import com.plantarena.media.application.usecase.MediaAssetClaimsFacade;
 import com.plantarena.media.api.AssetInUseException;
 import com.plantarena.media.application.support.InMemoryAssetClaimRepository;
 import java.time.Clock;

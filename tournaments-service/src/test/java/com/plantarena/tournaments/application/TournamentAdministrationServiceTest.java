@@ -1,12 +1,14 @@
 package com.plantarena.tournaments.application;
 
+import com.plantarena.tournaments.application.policy.TournamentsAccessPolicy;
+import com.plantarena.tournaments.application.usecase.TournamentAdministrationService;
 import com.plantarena.shared.security.AccessDeniedException;
 import com.plantarena.shared.security.AppRole;
 import com.plantarena.shared.security.CurrentActor;
-import com.plantarena.tournaments.application.port.in.CreateTournamentUseCase;
-import com.plantarena.tournaments.application.port.in.DeleteTournamentUseCase;
-import com.plantarena.tournaments.application.port.in.OpenRegistrationUseCase;
-import com.plantarena.tournaments.application.port.in.UpdateTournamentUseCase;
+import com.plantarena.tournaments.application.usecase.CreateTournamentUseCase;
+import com.plantarena.tournaments.application.usecase.DeleteTournamentUseCase;
+import com.plantarena.tournaments.application.usecase.OpenRegistrationUseCase;
+import com.plantarena.tournaments.application.usecase.UpdateTournamentUseCase;
 import com.plantarena.tournaments.application.support.FakePlantEligibilityGateway;
 import com.plantarena.tournaments.application.support.InMemoryInvitationRepository;
 import com.plantarena.tournaments.application.support.InMemoryTagRepository;

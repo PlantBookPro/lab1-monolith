@@ -1,5 +1,6 @@
 package com.plantarena.media.adapter.out.persistence;
 
+import com.plantarena.media.infrastructure.persistence.JdbcAssetClaimRepository;
 import com.plantarena.media.domain.AssetClaim;
 import com.plantarena.support.PostgresSupport;
 import java.time.Instant;

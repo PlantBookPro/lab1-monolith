@@ -1,13 +1,16 @@
 package com.plantarena.notifications.application;
 
+import com.plantarena.notifications.application.dto.NotificationResult;
+import com.plantarena.notifications.application.gateway.NotificationRepository;
+import com.plantarena.notifications.application.usecase.NotificationService;
 import com.plantarena.notifications.domain.Notification;
 import com.plantarena.notifications.domain.NotificationNotFoundException;
-import com.plantarena.notifications.domain.NotificationRepository;
 import com.plantarena.notifications.domain.NotificationType;
 import com.plantarena.shared.security.AccessDeniedException;
 import com.plantarena.shared.security.AppRole;
 import com.plantarena.shared.security.CurrentActor;
 import com.plantarena.shared.security.NotIdentifiedException;
+import com.plantarena.shared.transaction.TransactionExecutor;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -29,7 +32,7 @@ class NotificationServiceTest {
 
     private final InMemoryNotificationRepo repo = new InMemoryNotificationRepo();
     private final NotificationService service = new NotificationService(
-        repo, new NotificationsAccessPolicy(), Clock.fixed(NOW, ZoneOffset.UTC));
+        repo, TransactionExecutor.direct(), Clock.fixed(NOW, ZoneOffset.UTC));
 
     private final CurrentActor alice = CurrentActor.identified(UUID.randomUUID(), EnumSet.of(AppRole.USER));
     private final CurrentActor bob = CurrentActor.identified(UUID.randomUUID(), EnumSet.of(AppRole.USER));

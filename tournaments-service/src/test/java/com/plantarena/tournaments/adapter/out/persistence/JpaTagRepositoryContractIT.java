@@ -1,9 +1,11 @@
 package com.plantarena.tournaments.adapter.out.persistence;
 
+import com.plantarena.tournaments.infrastructure.persistence.JpaTagRepository;
+import com.plantarena.tournaments.infrastructure.persistence.JpaTournamentRepository;
 import com.plantarena.support.PostgresSupport;
 import com.plantarena.tournaments.TagRepositoryContractTest;
-import com.plantarena.tournaments.domain.TagRepository;
-import com.plantarena.tournaments.domain.TournamentRepository;
+import com.plantarena.tournaments.application.gateway.TagRepository;
+import com.plantarena.tournaments.application.gateway.TournamentRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -1,5 +1,7 @@
 package com.plantarena.plants.application;
 
+import com.plantarena.plants.application.usecase.PlantEligibilityService;
+import com.plantarena.plants.application.usecase.PlantLifecycleService;
 import com.plantarena.plants.api.PlantEligibility;
 import com.plantarena.plants.api.PlantLifecycle;
 import com.plantarena.plants.api.PlantNotEligibleException;
@@ -12,7 +14,7 @@ import com.plantarena.plants.application.support.InMemoryPlantReservationReposit
 import com.plantarena.plants.domain.ImageFingerprint;
 import com.plantarena.plants.domain.ModerationStatus;
 import com.plantarena.plants.domain.Plant;
-import com.plantarena.plants.domain.PlantRepository;
+import com.plantarena.plants.application.gateway.PlantRepository;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;

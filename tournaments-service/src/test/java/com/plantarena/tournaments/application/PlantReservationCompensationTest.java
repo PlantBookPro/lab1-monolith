@@ -1,17 +1,20 @@
 package com.plantarena.tournaments.application;
 
+import com.plantarena.shared.webflux.SpringTransactionExecutor;
+import com.plantarena.tournaments.application.usecase.InvitationService;
+import com.plantarena.tournaments.application.usecase.SubmitGlobalEntryService;
 import com.plantarena.shared.event.IntegrationEventPublisher;
 import com.plantarena.shared.security.AppRole;
 import com.plantarena.shared.security.CurrentActor;
-import com.plantarena.tournaments.application.port.out.ParticipantDirectoryGateway;
-import com.plantarena.tournaments.application.port.out.ParticipantLocationsGateway;
-import com.plantarena.tournaments.application.port.out.PlantDirectoryGateway;
-import com.plantarena.tournaments.application.port.out.PlantEligibilityGateway;
+import com.plantarena.tournaments.application.gateway.ParticipantDirectoryGateway;
+import com.plantarena.tournaments.application.gateway.ParticipantLocationsGateway;
+import com.plantarena.tournaments.application.gateway.PlantDirectoryGateway;
+import com.plantarena.tournaments.application.gateway.PlantEligibilityGateway;
 import com.plantarena.tournaments.domain.Invitation;
-import com.plantarena.tournaments.domain.InvitationRepository;
+import com.plantarena.tournaments.application.gateway.InvitationRepository;
 import com.plantarena.tournaments.domain.Tournament;
-import com.plantarena.tournaments.domain.TournamentEntryRepository;
-import com.plantarena.tournaments.domain.TournamentRepository;
+import com.plantarena.tournaments.application.gateway.TournamentEntryRepository;
+import com.plantarena.tournaments.application.gateway.TournamentRepository;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -27,7 +30,6 @@ import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.TransactionSystemException;
 import org.springframework.transaction.support.AbstractPlatformTransactionManager;
 import org.springframework.transaction.support.DefaultTransactionStatus;
-import org.springframework.transaction.support.TransactionTemplate;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -122,13 +124,13 @@ class PlantReservationCompensationTest {
 
     private void submit(Submission submission) {
         Clock clock = Clock.fixed(Instant.parse("2026-12-03T10:00:00Z"), ZoneOffset.UTC);
-        var transactions = new TransactionTemplate(manager);
+        var transactions = new SpringTransactionExecutor(manager);
         if (submission == Submission.GLOBAL) {
             var locations = mock(ParticipantLocationsGateway.class);
             when(locations.findLocation(userId)).thenReturn(Optional.of(
                 new ParticipantLocationsGateway.UserLocation(55, 37, 1)));
             new SubmitGlobalEntryService(plants, locations, eligibility, entries,
-                new TournamentsAccessPolicy(), clock, transactions).submit(actor, plantId);
+                clock, transactions).submit(actor, plantId);
         } else {
             var tournament = Tournament.createDraft(UUID.randomUUID(), "Demo", null,
                 clock.instant().plusSeconds(60), Duration.ofMinutes(1), 0.5, 2, Set.of(), clock.instant());
@@ -138,7 +140,7 @@ class PlantReservationCompensationTest {
             when(tournaments.findById(tournament.id())).thenReturn(Optional.of(tournament));
             when(invitations.findById(invitation.id())).thenReturn(Optional.of(invitation));
             new InvitationService(tournaments, invitations, eligibility, plants,
-                mock(ParticipantDirectoryGateway.class), new TournamentsAccessPolicy(),
+                mock(ParticipantDirectoryGateway.class),
                 mock(IntegrationEventPublisher.class), clock, transactions)
                 .accept(actor, invitation.id(), plantId);
         }

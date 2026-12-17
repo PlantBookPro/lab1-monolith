@@ -10,40 +10,38 @@ import com.tngtech.archunit.lang.ArchRule;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
-import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
-/**
- * Правила слоёв контекста identity внутри identity-service (раздел 10.2, правила 4–9).
- */
 @AnalyzeClasses(packages = "com.plantarena", importOptions = ImportOption.DoNotIncludeTests.class)
 public class IdentityLayerRulesTest {
 
     private static final String CTX = "com.plantarena.identity";
 
     @ArchTest
-    static void слои_внутри_контекста_соблюдают_иерархию(JavaClasses classes) {
+    static void слои_чистой_архитектуры_соблюдают_правило_зависимостей(JavaClasses classes) {
         ArchRule domainIsolated = noClasses()
             .that().resideInAPackage(CTX + ".domain..")
             .should().dependOnClassesThat().resideInAnyPackage(
-                CTX + ".application..", CTX + ".adapter..", CTX + ".api..");
+                CTX + ".application..", CTX + ".presentation..", CTX + ".infrastructure..", CTX + ".api..");
         domainIsolated.check(classes);
 
         ArchRule applicationIsolated = noClasses()
             .that().resideInAPackage(CTX + ".application..")
-            .should().dependOnClassesThat().resideInAPackage(CTX + ".adapter..");
+            .should().dependOnClassesThat().resideInAnyPackage(
+                CTX + ".presentation..", CTX + ".infrastructure..");
         applicationIsolated.check(classes);
 
         ArchRule apiIsolated = noClasses()
             .that().resideInAPackage(CTX + ".api..")
-            .should().dependOnClassesThat().resideInAnyPackage(CTX + ".domain..", CTX + ".adapter..");
+            .should().dependOnClassesThat().resideInAnyPackage(
+                CTX + ".domain..", CTX + ".presentation..", CTX + ".infrastructure..");
         apiIsolated.check(classes);
     }
 
     @ArchTest
-    static void домен_не_знает_об_инфраструктуре(JavaClasses classes) {
+    static void домен_и_application_не_зависят_от_фреймворков(JavaClasses classes) {
         noClasses()
-            .that().resideInAPackage(CTX + "..domain..")
+            .that().resideInAnyPackage(CTX + ".domain..", CTX + ".application..")
             .should().dependOnClassesThat().resideInAnyPackage(
                 "org.springframework..",
                 "jakarta.persistence..",
@@ -61,20 +59,17 @@ public class IdentityLayerRulesTest {
     }
 
     @ArchTest
-    static void jdbc_доступен_только_в_adapter_out_persistence(JavaClasses classes) {
+    static void jdbc_доступен_только_в_infrastructure_persistence(JavaClasses classes) {
         noClasses()
             .that().resideInAPackage(CTX + "..")
-            .and().resideOutsideOfPackage(CTX + ".adapter.out.persistence..")
+            .and().resideOutsideOfPackage(CTX + ".infrastructure.persistence..")
             .should().dependOnClassesThat().areAssignableTo(JdbcClient.class)
             .orShould().dependOnClassesThat().areAssignableTo(JdbcTemplate.class)
             .check(classes);
     }
 
     @ArchTest
-    static void контроллеры_не_обращаются_к_домену_и_репозиториям(JavaClasses classes) {
-        // Раздел 13: доменные исключения (Throwable) переводятся в ProblemDetail-подобное
-        // тело advice-классами adapter.in.web — это не доступ к доменной логике.
-        // Запрещено всё из domain, кроме исключений, и весь adapter.out.persistence.
+    static void контроллеры_не_обращаются_к_домену_и_persistence(JavaClasses classes) {
         DescribedPredicate<JavaClass> domainExceptExceptions =
             JavaClass.Predicates.resideInAnyPackage(CTX + "..domain..")
                 .and(new DescribedPredicate<JavaClass>("не являются исключениями") {
@@ -84,15 +79,15 @@ public class IdentityLayerRulesTest {
                     }
                 });
         DescribedPredicate<JavaClass> forbidden =
-            domainExceptExceptions.or(JavaClass.Predicates.resideInAnyPackage(
-                CTX + ".adapter.out.persistence.."));
+            domainExceptExceptions.or(JavaClass.Predicates.resideInAPackage(
+                CTX + ".infrastructure.persistence.."));
         noClasses()
-            .that().resideInAPackage(CTX + ".adapter.in.web..")
+            .that().resideInAPackage(CTX + ".presentation.web..")
             .should().dependOnClassesThat(forbidden)
             .check(classes);
 
         noClasses()
-            .that().resideInAPackage(CTX + ".adapter.in.web..")
+            .that().resideInAPackage(CTX + ".presentation.web..")
             .should().dependOnClassesThat().areAssignableTo(JdbcClient.class)
             .orShould().dependOnClassesThat().areAssignableTo(JdbcTemplate.class)
             .check(classes);

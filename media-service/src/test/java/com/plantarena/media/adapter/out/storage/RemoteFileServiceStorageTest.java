@@ -1,6 +1,7 @@
 package com.plantarena.media.adapter.out.storage;
 
-import com.plantarena.media.api.client.FileServiceClient;
+import com.plantarena.media.infrastructure.storage.RemoteFileServiceStorage;
+import com.plantarena.media.infrastructure.client.FileServiceClient;
 import com.plantarena.media.domain.ImageFormat;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;

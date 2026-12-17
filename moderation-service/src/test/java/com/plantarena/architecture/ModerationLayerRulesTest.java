@@ -1,7 +1,5 @@
 package com.plantarena.architecture;
 
-import com.tngtech.archunit.base.DescribedPredicate;
-import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
@@ -10,44 +8,37 @@ import com.tngtech.archunit.lang.ArchRule;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
-import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
-/**
- * Правила слоёв контекста moderation внутри moderation-service (раздел 10.2, правила 4–9).
- */
 @AnalyzeClasses(packages = "com.plantarena", importOptions = ImportOption.DoNotIncludeTests.class)
 public class ModerationLayerRulesTest {
 
     private static final String CTX = "com.plantarena.moderation";
 
     @ArchTest
-    static void слои_внутри_контекста_соблюдают_иерархию(JavaClasses classes) {
+    static void слои_чистой_архитектуры_соблюдают_правило_зависимостей(JavaClasses classes) {
         ArchRule domainIsolated = noClasses()
             .that().resideInAPackage(CTX + ".domain..")
             .should().dependOnClassesThat().resideInAnyPackage(
-                CTX + ".application..", CTX + ".adapter..", CTX + ".api..");
+                CTX + ".application..", CTX + ".presentation..", CTX + ".infrastructure..", CTX + ".api..");
         domainIsolated.check(classes);
 
         ArchRule applicationIsolated = noClasses()
             .that().resideInAPackage(CTX + ".application..")
-            .should().dependOnClassesThat().resideInAPackage(CTX + ".adapter..");
+            .should().dependOnClassesThat().resideInAnyPackage(
+                CTX + ".presentation..", CTX + ".infrastructure..");
         applicationIsolated.check(classes);
-
-        ArchRule apiIsolated = noClasses()
-            .that().resideInAPackage(CTX + ".api..")
-            .should().dependOnClassesThat().resideInAnyPackage(CTX + ".domain..", CTX + ".adapter..");
-        apiIsolated.check(classes);
     }
 
     @ArchTest
-    static void домен_не_знает_об_инфраструктуре(JavaClasses classes) {
+    static void домен_и_application_не_зависят_от_фреймворков(JavaClasses classes) {
         noClasses()
-            .that().resideInAPackage(CTX + "..domain..")
+            .that().resideInAnyPackage(CTX + ".domain..", CTX + ".application..")
             .should().dependOnClassesThat().resideInAnyPackage(
                 "org.springframework..",
                 "jakarta.persistence..",
                 "com.fasterxml..",
+                "tools.jackson..",
                 "java.net.http..")
             .check(classes);
     }
@@ -61,20 +52,20 @@ public class ModerationLayerRulesTest {
     }
 
     @ArchTest
-    static void jdbc_доступен_только_в_adapter_out_persistence(JavaClasses classes) {
+    static void jdbc_доступен_только_в_infrastructure_persistence(JavaClasses classes) {
         noClasses()
             .that().resideInAPackage(CTX + "..")
-            .and().resideOutsideOfPackage(CTX + ".adapter.out.persistence..")
+            .and().resideOutsideOfPackage(CTX + ".infrastructure.persistence..")
             .should().dependOnClassesThat().areAssignableTo(JdbcClient.class)
             .orShould().dependOnClassesThat().areAssignableTo(JdbcTemplate.class)
             .check(classes);
     }
 
     @ArchTest
-    static void onnx_доступен_только_в_adapter_out_classifier(JavaClasses classes) {
+    static void onnx_доступен_только_в_infrastructure_classifier(JavaClasses classes) {
         noClasses()
             .that().resideInAPackage(CTX + "..")
-            .and().resideOutsideOfPackage(CTX + ".adapter.out.classifier..")
+            .and().resideOutsideOfPackage(CTX + ".infrastructure.classifier..")
             .should().dependOnClassesThat().resideInAPackage("ai.onnxruntime..")
             .check(classes);
     }

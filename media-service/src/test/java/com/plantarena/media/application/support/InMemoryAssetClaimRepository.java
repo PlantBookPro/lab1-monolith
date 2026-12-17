@@ -1,6 +1,6 @@
 package com.plantarena.media.application.support;
 
-import com.plantarena.media.application.port.out.AssetClaimRepository;
+import com.plantarena.media.application.gateway.AssetClaimRepository;
 import com.plantarena.media.domain.AssetClaim;
 import java.util.Map;
 import java.util.Optional;

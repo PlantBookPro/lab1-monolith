@@ -1,7 +1,7 @@
 package com.plantarena.moderation.support;
 
-import com.plantarena.moderation.application.port.out.ClassifierUnavailableException;
-import com.plantarena.moderation.application.port.out.PlantClassifier;
+import com.plantarena.moderation.application.gateway.ClassifierUnavailableException;
+import com.plantarena.moderation.application.gateway.PlantClassifier;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;

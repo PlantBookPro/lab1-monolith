@@ -1,7 +1,7 @@
 package com.plantarena.tournaments;
 
 import com.plantarena.tournaments.domain.GuestSession;
-import com.plantarena.tournaments.domain.GuestSessionRepository;
+import com.plantarena.tournaments.application.gateway.GuestSessionRepository;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;

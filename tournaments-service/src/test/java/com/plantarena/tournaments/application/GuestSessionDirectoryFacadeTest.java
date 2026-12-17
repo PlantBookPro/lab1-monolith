@@ -1,5 +1,6 @@
 package com.plantarena.tournaments.application;
 
+import com.plantarena.tournaments.application.usecase.GuestSessionDirectoryFacade;
 import com.plantarena.tournaments.application.support.InMemoryGuestSessionRepository;
 import com.plantarena.tournaments.domain.GuestSession;
 import java.time.Clock;

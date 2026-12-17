@@ -1,6 +1,6 @@
 package com.plantarena.plants.application.support;
 
-import com.plantarena.plants.application.port.out.MediaAssetsGateway;
+import com.plantarena.plants.application.gateway.MediaAssetsGateway;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;

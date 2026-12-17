@@ -1,7 +1,7 @@
 package com.plantarena.moderation.application.support;
 
 import com.plantarena.moderation.application.DecisionConflictException;
-import com.plantarena.moderation.application.port.out.PlantModerationGateway;
+import com.plantarena.moderation.application.gateway.PlantModerationGateway;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;

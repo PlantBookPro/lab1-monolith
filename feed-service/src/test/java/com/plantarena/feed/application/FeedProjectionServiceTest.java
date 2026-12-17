@@ -1,8 +1,9 @@
 package com.plantarena.feed.application;
 
-import com.plantarena.feed.application.port.in.ProjectWindowUseCase;
-import com.plantarena.feed.application.port.out.OwnerDirectory;
-import com.plantarena.feed.application.port.out.PlantCatalog;
+import com.plantarena.feed.application.usecase.FeedProjectionService;
+import com.plantarena.feed.application.usecase.ProjectWindowUseCase;
+import com.plantarena.feed.application.gateway.OwnerDirectory;
+import com.plantarena.feed.application.gateway.PlantCatalog;
 import com.plantarena.feed.application.support.InMemoryFeedCardRepository;
 import com.plantarena.feed.domain.FeedCard;
 import java.time.Clock;

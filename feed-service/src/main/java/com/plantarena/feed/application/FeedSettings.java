@@ -1,10 +1,7 @@
 package com.plantarena.feed.application;
 
 import java.time.Duration;
-import org.springframework.boot.context.properties.ConfigurationProperties;
 
-
-@ConfigurationProperties(prefix = "plantarena.feed")
 public record FeedSettings(String cursorSecret, Duration cursorTtl) {
 
     public FeedSettings {

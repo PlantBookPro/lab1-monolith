@@ -1,14 +1,14 @@
 package com.plantarena.plants;
 
+import com.plantarena.plants.api.ReservationConflictException;
 import com.plantarena.plants.domain.ImageFingerprint;
 import com.plantarena.plants.domain.PlantReservation;
-import com.plantarena.plants.domain.PlantReservationRepository;
+import com.plantarena.plants.application.gateway.PlantReservationRepository;
 import com.plantarena.plants.domain.ReservationStatus;
 import java.time.Instant;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -67,7 +67,7 @@ public abstract class PlantReservationRepositoryContractTest {
 
         assertThatThrownBy(() -> repository()
             .save(activeReservation(ownerId, UUID.randomUUID(), UUID.randomUUID())))
-            .isInstanceOf(DataIntegrityViolationException.class);
+            .isInstanceOf(ReservationConflictException.class);
     }
 
     @Test

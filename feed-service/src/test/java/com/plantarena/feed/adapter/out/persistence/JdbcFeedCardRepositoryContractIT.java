@@ -1,7 +1,8 @@
 package com.plantarena.feed.adapter.out.persistence;
 
+import com.plantarena.feed.infrastructure.persistence.JdbcFeedCardRepository;
 import com.plantarena.feed.FeedCardRepositoryContractTest;
-import com.plantarena.feed.domain.FeedCardRepository;
+import com.plantarena.feed.application.gateway.FeedCardRepository;
 import com.plantarena.support.PostgresSupport;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

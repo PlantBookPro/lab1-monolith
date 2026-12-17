@@ -1,6 +1,7 @@
 package com.plantarena.feed.application;
 
-import com.plantarena.feed.application.port.in.GetFeedUseCase;
+import com.plantarena.feed.application.usecase.FeedService;
+import com.plantarena.feed.application.usecase.GetFeedUseCase;
 import com.plantarena.feed.application.support.FakeGuestSessions;
 import com.plantarena.feed.application.support.FakeVotingDirectory;
 import com.plantarena.feed.application.support.InMemoryFeedCardRepository;

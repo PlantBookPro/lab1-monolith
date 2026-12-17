@@ -1,6 +1,7 @@
 package com.plantarena.tournaments.application;
 
-import com.plantarena.tournaments.application.port.in.CreateGuestSessionUseCase;
+import com.plantarena.tournaments.application.usecase.GuestSessionService;
+import com.plantarena.tournaments.application.usecase.CreateGuestSessionUseCase;
 import com.plantarena.tournaments.application.support.InMemoryGuestSessionRepository;
 import java.time.Clock;
 import java.time.Duration;
@@ -68,7 +69,7 @@ class GuestSessionServiceTest {
     }
 
     private static final class RecordingAbuseSignals
-            implements com.plantarena.tournaments.application.port.out.AbuseSignals {
+            implements com.plantarena.tournaments.application.gateway.AbuseSignals {
 
         private String lastAction;
 

@@ -1,7 +1,7 @@
 package com.plantarena.tournaments.application.support;
 
 import com.plantarena.tournaments.domain.VotingWindow;
-import com.plantarena.tournaments.domain.VotingWindowRepository;
+import com.plantarena.tournaments.application.gateway.VotingWindowRepository;
 import com.plantarena.tournaments.domain.WindowParticipant;
 import com.plantarena.tournaments.domain.WindowScope;
 import com.plantarena.tournaments.domain.WindowStatus;

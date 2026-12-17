@@ -1,6 +1,6 @@
 package com.plantarena.plants.application.support;
 
-import com.plantarena.plants.application.port.out.MediaAssetClaimsGateway;
+import com.plantarena.plants.application.gateway.MediaAssetClaimsGateway;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;

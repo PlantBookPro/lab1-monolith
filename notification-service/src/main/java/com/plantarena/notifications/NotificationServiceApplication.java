@@ -5,7 +5,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cloud.openfeign.EnableFeignClients;
 
 @SpringBootApplication(scanBasePackages = {"com.plantarena.notifications", "com.plantarena.shared.web"})
-@EnableFeignClients(basePackages = "com.plantarena.notifications.api.client")
+@EnableFeignClients(basePackages = "com.plantarena.notifications.infrastructure.client")
 public class NotificationServiceApplication {
     public static void main(String[] args) {
         SpringApplication.run(NotificationServiceApplication.class, args);

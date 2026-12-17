@@ -1,5 +1,6 @@
 package com.plantarena.media.adapter.out.storage;
 
+import com.plantarena.media.infrastructure.storage.LocalFileStorage;
 import com.plantarena.media.domain.ImageFormat;
 import java.io.UncheckedIOException;
 import java.nio.file.Path;

@@ -1,5 +1,6 @@
 package com.plantarena.tournaments.api.client;
 
+import com.plantarena.tournaments.infrastructure.client.ApiErrorDecoder;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import feign.FeignException;

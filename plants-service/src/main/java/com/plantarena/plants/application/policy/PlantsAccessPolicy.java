@@ -1,0 +1,50 @@
+package com.plantarena.plants.application.policy;
+
+import com.plantarena.plants.api.PlantNotFoundException;
+import com.plantarena.plants.domain.ModerationStatus;
+import com.plantarena.plants.domain.Plant;
+import com.plantarena.shared.security.AccessDeniedException;
+import com.plantarena.shared.security.AppRole;
+import com.plantarena.shared.security.CurrentActor;
+import com.plantarena.shared.security.NotIdentifiedException;
+
+public final class PlantsAccessPolicy {
+
+    private PlantsAccessPolicy() {
+    }
+
+    public static void requireIdentified(CurrentActor actor) {
+        if (actor == null || actor.isGuest()) {
+            throw new NotIdentifiedException(
+                "Требуется идентифицированный пользователь");
+        }
+    }
+
+    public static void requirePlantViewer(CurrentActor actor, Plant plant) {
+        requireIdentified(actor);
+        if (isOwner(actor, plant) || actor.hasRole(AppRole.ADMIN)
+                || plant.moderationStatus() == ModerationStatus.APPROVED) {
+            return;
+        }
+        throw new PlantNotFoundException("Растение не найдено: " + plant.id());
+    }
+
+    public static void requirePlantOwner(CurrentActor actor, Plant plant) {
+        if (isOwner(actor, plant)) {
+            return;
+        }
+        throw new AccessDeniedException("Действие с растением доступно только владельцу");
+    }
+
+    public static void requireModerationViewer(CurrentActor actor, Plant plant) {
+        requireIdentified(actor);
+        if (isOwner(actor, plant)) {
+            return;
+        }
+        throw new PlantNotFoundException("Растение не найдено: " + plant.id());
+    }
+
+    private static boolean isOwner(CurrentActor actor, Plant plant) {
+        return actor.userId() != null && actor.userId().equals(plant.ownerId());
+    }
+}

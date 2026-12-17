@@ -1,7 +1,7 @@
 package com.plantarena.geo.application.support;
 
 import com.plantarena.geo.domain.ClusterSnapshot;
-import com.plantarena.geo.domain.ClusterSnapshotRepository;
+import com.plantarena.geo.application.gateway.ClusterSnapshotRepository;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;

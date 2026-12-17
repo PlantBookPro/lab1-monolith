@@ -2,7 +2,7 @@ package com.plantarena.identity.application.support;
 
 import com.plantarena.identity.domain.Email;
 import com.plantarena.identity.domain.User;
-import com.plantarena.identity.domain.UserRepository;
+import com.plantarena.identity.application.gateway.UserRepository;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;

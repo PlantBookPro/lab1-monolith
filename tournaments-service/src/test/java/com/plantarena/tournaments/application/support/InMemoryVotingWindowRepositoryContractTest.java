@@ -1,7 +1,7 @@
 package com.plantarena.tournaments.application.support;
 
 import com.plantarena.tournaments.VotingWindowRepositoryContractTest;
-import com.plantarena.tournaments.domain.VotingWindowRepository;
+import com.plantarena.tournaments.application.gateway.VotingWindowRepository;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 

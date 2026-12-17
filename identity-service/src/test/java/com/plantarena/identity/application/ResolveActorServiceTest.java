@@ -1,5 +1,6 @@
 package com.plantarena.identity.application;
 
+import com.plantarena.identity.application.usecase.ResolveActorService;
 import com.plantarena.identity.application.support.InMemoryUserRepository;
 import com.plantarena.identity.domain.Email;
 import com.plantarena.identity.domain.User;

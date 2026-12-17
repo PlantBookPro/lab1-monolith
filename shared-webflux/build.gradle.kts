@@ -12,6 +12,7 @@ dependencyManagement {
 dependencies {
     api(project(":shared-lib"))
     api("org.springframework:spring-context")
+    api("org.springframework:spring-tx")
     api("org.springframework:spring-webflux")
     api("io.projectreactor:reactor-core")
     compileOnly("org.projectlombok:lombok")

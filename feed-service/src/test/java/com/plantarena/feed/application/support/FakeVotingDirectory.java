@@ -1,6 +1,6 @@
 package com.plantarena.feed.application.support;
 
-import com.plantarena.feed.application.port.out.VotingDirectory;
+import com.plantarena.feed.application.gateway.VotingDirectory;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;

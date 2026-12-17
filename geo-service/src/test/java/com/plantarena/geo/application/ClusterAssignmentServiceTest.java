@@ -1,5 +1,6 @@
 package com.plantarena.geo.application;
 
+import com.plantarena.geo.application.usecase.ClusterAssignmentService;
 import com.plantarena.geo.api.ClusterAssignment;
 import com.plantarena.geo.application.support.InMemoryClusterSnapshotRepository;
 import com.plantarena.geo.domain.GeohashClusteringPolicy;

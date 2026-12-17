@@ -1,8 +1,9 @@
 package com.plantarena.plants.adapter.out.persistence;
 
+import com.plantarena.plants.infrastructure.persistence.JdbcPlantRepository;
 import com.plantarena.plants.PlantRepositoryContractTest;
 import com.plantarena.plants.domain.Plant;
-import com.plantarena.plants.domain.PlantRepository;
+import com.plantarena.plants.application.gateway.PlantRepository;
 import com.plantarena.support.PostgresSupport;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;

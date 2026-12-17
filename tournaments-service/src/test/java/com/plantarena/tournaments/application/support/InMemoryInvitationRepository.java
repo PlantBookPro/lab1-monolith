@@ -1,7 +1,7 @@
 package com.plantarena.tournaments.application.support;
 
 import com.plantarena.tournaments.domain.Invitation;
-import com.plantarena.tournaments.domain.InvitationRepository;
+import com.plantarena.tournaments.application.gateway.InvitationRepository;
 import com.plantarena.tournaments.domain.InvitationStatus;
 import java.util.Comparator;
 import java.util.List;

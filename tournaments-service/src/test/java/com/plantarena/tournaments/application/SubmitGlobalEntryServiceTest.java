@@ -1,10 +1,12 @@
 package com.plantarena.tournaments.application;
 
+import com.plantarena.tournaments.application.policy.TournamentsAccessPolicy;
+import com.plantarena.tournaments.application.usecase.SubmitGlobalEntryService;
 import com.plantarena.shared.security.AppRole;
 import com.plantarena.shared.security.CurrentActor;
-import com.plantarena.tournaments.application.port.out.ParticipantLocationsGateway.UserLocation;
-import com.plantarena.tournaments.application.port.out.PlantDirectoryGateway.PlantSnapshot;
-import com.plantarena.tournaments.application.port.in.SubmitGlobalEntryUseCase;
+import com.plantarena.tournaments.application.gateway.ParticipantLocationsGateway.UserLocation;
+import com.plantarena.tournaments.application.gateway.PlantDirectoryGateway.PlantSnapshot;
+import com.plantarena.tournaments.application.usecase.SubmitGlobalEntryUseCase;
 import com.plantarena.tournaments.application.support.FakeParticipantLocationsGateway;
 import com.plantarena.tournaments.application.support.FakePlantDirectoryGateway;
 import com.plantarena.tournaments.application.support.FakePlantEligibilityGateway;

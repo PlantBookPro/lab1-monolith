@@ -1,6 +1,6 @@
 package com.plantarena.tournaments.application.support;
 
-import com.plantarena.tournaments.application.port.out.ClusteringGateway;
+import com.plantarena.tournaments.application.gateway.ClusteringGateway;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;

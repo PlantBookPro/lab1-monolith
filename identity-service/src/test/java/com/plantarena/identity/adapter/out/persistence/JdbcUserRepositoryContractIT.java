@@ -1,9 +1,10 @@
 package com.plantarena.identity.adapter.out.persistence;
 
+import com.plantarena.identity.infrastructure.persistence.JdbcUserRepository;
 import com.plantarena.identity.UserRepositoryContractTest;
 import com.plantarena.identity.domain.Email;
 import com.plantarena.identity.domain.User;
-import com.plantarena.identity.domain.UserRepository;
+import com.plantarena.identity.application.gateway.UserRepository;
 import com.plantarena.support.PostgresSupport;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

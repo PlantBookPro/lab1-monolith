@@ -1,7 +1,8 @@
 package com.plantarena.plants.adapter.out.persistence;
 
+import com.plantarena.plants.infrastructure.persistence.JdbcImageRestrictionRepository;
 import com.plantarena.plants.ImageRestrictionRepositoryContractTest;
-import com.plantarena.plants.domain.ImageRestrictionRepository;
+import com.plantarena.plants.application.gateway.ImageRestrictionRepository;
 import com.plantarena.support.PostgresSupport;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

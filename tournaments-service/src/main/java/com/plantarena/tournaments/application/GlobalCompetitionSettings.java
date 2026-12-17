@@ -1,10 +1,7 @@
 package com.plantarena.tournaments.application;
 
 import java.time.Duration;
-import org.springframework.boot.context.properties.ConfigurationProperties;
 
-
-@ConfigurationProperties(prefix = "plantarena.global")
 public record GlobalCompetitionSettings(Duration epochDuration, Duration finalWindowDuration) {
 
     public GlobalCompetitionSettings {

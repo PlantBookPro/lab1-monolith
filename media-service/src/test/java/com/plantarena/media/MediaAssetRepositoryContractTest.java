@@ -1,6 +1,6 @@
 package com.plantarena.media;
 
-import com.plantarena.media.application.port.out.MediaAssetRepository;
+import com.plantarena.media.application.gateway.MediaAssetRepository;
 import com.plantarena.media.domain.ImageFingerprint;
 import com.plantarena.media.domain.ImageFormat;
 import com.plantarena.media.domain.MediaAsset;

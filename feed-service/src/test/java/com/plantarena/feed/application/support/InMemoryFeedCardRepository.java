@@ -2,7 +2,7 @@ package com.plantarena.feed.application.support;
 
 import com.plantarena.feed.domain.FeedCard;
 import com.plantarena.feed.domain.FeedCardQuery;
-import com.plantarena.feed.domain.FeedCardRepository;
+import com.plantarena.feed.application.gateway.FeedCardRepository;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;

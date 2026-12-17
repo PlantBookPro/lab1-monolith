@@ -1,9 +1,9 @@
 package com.plantarena.tournaments;
 
 import com.plantarena.tournaments.domain.Tag;
-import com.plantarena.tournaments.domain.TagRepository;
+import com.plantarena.tournaments.application.gateway.TagRepository;
 import com.plantarena.tournaments.domain.Tournament;
-import com.plantarena.tournaments.domain.TournamentRepository;
+import com.plantarena.tournaments.application.gateway.TournamentRepository;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Set;

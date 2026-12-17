@@ -1,10 +1,13 @@
 package com.plantarena.tournaments.application;
 
+import com.plantarena.tournaments.application.policy.TournamentsAccessPolicy;
+import com.plantarena.tournaments.application.usecase.StartTournamentService;
+import com.plantarena.tournaments.application.usecase.TournamentAdministrationService;
 import com.plantarena.shared.security.AppRole;
 import com.plantarena.shared.security.CurrentActor;
 import com.plantarena.tournaments.api.event.TournamentStartedEvent;
 import com.plantarena.tournaments.api.event.VotingWindowOpenedEvent;
-import com.plantarena.tournaments.application.port.in.CreateTournamentUseCase;
+import com.plantarena.tournaments.application.usecase.CreateTournamentUseCase;
 import com.plantarena.tournaments.application.support.FakeEventPublisher;
 import com.plantarena.tournaments.application.support.FakePlantEligibilityGateway;
 import com.plantarena.tournaments.application.support.InMemoryInvitationRepository;

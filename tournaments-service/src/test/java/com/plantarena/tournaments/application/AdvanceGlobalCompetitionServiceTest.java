@@ -1,10 +1,12 @@
 package com.plantarena.tournaments.application;
 
+import com.plantarena.shared.transaction.TransactionExecutor;
+import com.plantarena.tournaments.application.usecase.AdvanceGlobalCompetitionService;
 import com.plantarena.tournaments.api.event.VotingWindowClosedEvent;
 import com.plantarena.tournaments.api.event.VotingWindowOpenedEvent;
-import com.plantarena.tournaments.application.port.in.AdvanceGlobalCompetitionUseCase;
-import com.plantarena.tournaments.application.port.out.ParticipantLocationsGateway.UserLocation;
-import com.plantarena.tournaments.application.port.out.PlantLifecycleGateway;
+import com.plantarena.tournaments.application.usecase.AdvanceGlobalCompetitionUseCase;
+import com.plantarena.tournaments.application.gateway.ParticipantLocationsGateway.UserLocation;
+import com.plantarena.tournaments.application.gateway.PlantLifecycleGateway;
 import com.plantarena.tournaments.application.support.FakeClusteringGateway;
 import com.plantarena.tournaments.application.support.FakeEventPublisher;
 import com.plantarena.tournaments.application.support.FakeParticipantLocationsGateway;
@@ -53,7 +55,7 @@ class AdvanceGlobalCompetitionServiceTest {
     private final AdvanceGlobalCompetitionService service = new AdvanceGlobalCompetitionService(
         windows, epochs, entries, eligibility, plantLifecycle, locations, clustering,
         new GlobalCompetitionSettings(Duration.ofHours(24), Duration.ofHours(6)),
-        eventPublisher, txTemplate());
+        eventPublisher, TransactionExecutor.direct());
 
     @Test
     @DisplayName("одновременные границы: квалификация закрыта → финал закрыт → новый финал с продвинутым → новая эпоха")
@@ -203,23 +205,5 @@ class AdvanceGlobalCompetitionServiceTest {
     private VotingWindow.ParticipantSeed seed(UUID entryId) {
         TournamentEntry entry = entries.findById(entryId).orElseThrow();
         return new VotingWindow.ParticipantSeed(entry.id(), entry.userId(), entry.joinedAt());
-    }
-
-    /** TransactionTemplate без менеджера транзакций: выполняет действие сразу (unit). */
-    private org.springframework.transaction.support.TransactionTemplate txTemplate() {
-        return new org.springframework.transaction.support.TransactionTemplate() {
-            @Override
-            public <T> T execute(
-                org.springframework.transaction.support.TransactionCallback<T> action) {
-                return action.doInTransaction(
-                    new org.springframework.transaction.support.SimpleTransactionStatus());
-            }
-
-            @Override
-            public void executeWithoutResult(java.util.function.Consumer<
-                    org.springframework.transaction.TransactionStatus> action) {
-                action.accept(new org.springframework.transaction.support.SimpleTransactionStatus());
-            }
-        };
     }
 }

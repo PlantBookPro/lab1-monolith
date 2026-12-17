@@ -2,7 +2,7 @@ package com.plantarena.plants;
 
 import com.plantarena.plants.domain.ImageFingerprint;
 import com.plantarena.plants.domain.ImageRestriction;
-import com.plantarena.plants.domain.ImageRestrictionRepository;
+import com.plantarena.plants.application.gateway.ImageRestrictionRepository;
 import com.plantarena.plants.domain.RestrictionKind;
 import java.time.Duration;
 import java.time.Instant;

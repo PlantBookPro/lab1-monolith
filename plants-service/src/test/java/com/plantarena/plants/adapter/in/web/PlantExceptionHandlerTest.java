@@ -1,5 +1,6 @@
 package com.plantarena.plants.adapter.in.web;
 
+import com.plantarena.plants.presentation.web.PlantExceptionHandler;
 import com.plantarena.plants.api.ModerationAlreadyDecidedException;
 import com.plantarena.plants.api.PlantNotEligibleException;
 import com.plantarena.plants.api.PlantNotFoundException;

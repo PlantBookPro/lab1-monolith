@@ -1,10 +1,10 @@
 package com.plantarena.tournaments;
 
 import com.plantarena.tournaments.domain.Invitation;
-import com.plantarena.tournaments.domain.InvitationRepository;
+import com.plantarena.tournaments.application.gateway.InvitationRepository;
 import com.plantarena.tournaments.domain.InvitationStatus;
 import com.plantarena.tournaments.domain.Tournament;
-import com.plantarena.tournaments.domain.TournamentRepository;
+import com.plantarena.tournaments.application.gateway.TournamentRepository;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Set;

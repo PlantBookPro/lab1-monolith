@@ -1,7 +1,9 @@
 package com.plantarena.moderation.application;
 
-import com.plantarena.moderation.application.port.out.ClassifierUnavailableException;
-import com.plantarena.moderation.application.port.out.PlantClassifier;
+import com.plantarena.moderation.application.usecase.ApplyModerationResultService;
+import com.plantarena.moderation.application.usecase.ProcessModerationJobsService;
+import com.plantarena.moderation.application.gateway.ClassifierUnavailableException;
+import com.plantarena.moderation.application.gateway.PlantClassifier;
 import com.plantarena.moderation.application.support.FakeMediaContentGateway;
 import com.plantarena.moderation.application.support.FakePlantModerationGateway;
 import com.plantarena.moderation.application.support.InMemoryModerationJobRepository;
@@ -9,6 +11,9 @@ import com.plantarena.moderation.application.support.ScriptedClassifier;
 import com.plantarena.moderation.domain.ModerationJob;
 import com.plantarena.moderation.domain.ModerationJobStatus;
 import com.plantarena.moderation.domain.ModerationReasonCode;
+import com.plantarena.moderation.application.usecase.ApplyModerationResultService;
+import com.plantarena.moderation.application.usecase.ProcessModerationJobsService;
+import com.plantarena.shared.transaction.TransactionExecutor;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -30,7 +35,7 @@ class ProcessModerationJobsTest {
     private final SettableClock clock = new SettableClock();
 
     private final ApplyModerationResultService applyResult =
-        new ApplyModerationResultService(jobs, plants, clock);
+        new ApplyModerationResultService(jobs, plants, TransactionExecutor.direct(), clock);
     private final ProcessModerationJobsService service =
         new ProcessModerationJobsService(jobs, media, classifier, applyResult, clock);
 
@@ -52,7 +57,7 @@ class ProcessModerationJobsTest {
         assertThat(job.attempts()).isEqualTo(1);
         assertThat(plants.decisions).containsExactly(
             new FakePlantModerationGateway.Recorded(plantId,
-                com.plantarena.moderation.application.port.out.PlantModerationGateway.Decision.APPROVED,
+                com.plantarena.moderation.application.gateway.PlantModerationGateway.Decision.APPROVED,
                 "PLANT_DETECTED"));
     }
 
@@ -67,7 +72,7 @@ class ProcessModerationJobsTest {
 
         assertThat(plants.decisions).containsExactly(
             new FakePlantModerationGateway.Recorded(plantId,
-                com.plantarena.moderation.application.port.out.PlantModerationGateway.Decision.REJECTED,
+                com.plantarena.moderation.application.gateway.PlantModerationGateway.Decision.REJECTED,
                 "NOT_A_PLANT"));
         assertThat(jobs.jobs.values().iterator().next().reasonCode())
             .isEqualTo(ModerationReasonCode.NOT_A_PLANT);

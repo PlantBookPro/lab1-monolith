@@ -1,9 +1,11 @@
 package com.plantarena.tournaments.application;
 
+import com.plantarena.tournaments.application.policy.TournamentsAccessPolicy;
+import com.plantarena.tournaments.application.usecase.VotingService;
 import com.plantarena.shared.security.AppRole;
 import com.plantarena.shared.security.CurrentActor;
 import com.plantarena.shared.security.NotIdentifiedException;
-import com.plantarena.tournaments.application.port.out.AbuseSignals;
+import com.plantarena.tournaments.application.gateway.AbuseSignals;
 import com.plantarena.tournaments.application.support.InMemoryGuestSessionRepository;
 import com.plantarena.tournaments.application.support.InMemoryInvitationRepository;
 import com.plantarena.tournaments.application.support.InMemoryTournamentEntryRepository;

@@ -1,6 +1,6 @@
 package com.plantarena.feed.application.support;
 
-import com.plantarena.feed.application.port.out.GuestSessions;
+import com.plantarena.feed.application.gateway.GuestSessions;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;

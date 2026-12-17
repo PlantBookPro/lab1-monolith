@@ -2,8 +2,8 @@ package com.plantarena.tournaments.application.support;
 
 import com.plantarena.tournaments.TournamentRepositoryContractTest;
 import com.plantarena.tournaments.domain.InvitationStatus;
-import com.plantarena.tournaments.domain.TagRepository;
-import com.plantarena.tournaments.domain.TournamentRepository;
+import com.plantarena.tournaments.application.gateway.TagRepository;
+import com.plantarena.tournaments.application.gateway.TournamentRepository;
 import java.util.UUID;
 
 /** Фейк честен контракту TournamentRepository (раздел 14.2). */

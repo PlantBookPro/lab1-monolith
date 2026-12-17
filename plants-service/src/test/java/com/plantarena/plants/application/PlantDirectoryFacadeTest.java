@@ -1,5 +1,6 @@
 package com.plantarena.plants.application;
 
+import com.plantarena.plants.application.usecase.PlantDirectoryFacade;
 import com.plantarena.plants.api.PlantData;
 import com.plantarena.plants.application.support.InMemoryPlantRepository;
 import com.plantarena.plants.domain.ImageFingerprint;

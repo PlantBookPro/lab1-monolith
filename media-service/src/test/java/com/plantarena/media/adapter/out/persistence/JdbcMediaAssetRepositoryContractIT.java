@@ -1,7 +1,8 @@
 package com.plantarena.media.adapter.out.persistence;
 
+import com.plantarena.media.infrastructure.persistence.JdbcMediaAssetRepository;
 import com.plantarena.media.MediaAssetRepositoryContractTest;
-import com.plantarena.media.application.port.out.MediaAssetRepository;
+import com.plantarena.media.application.gateway.MediaAssetRepository;
 import com.plantarena.media.domain.MediaAsset;
 import com.plantarena.support.PostgresSupport;
 import org.junit.jupiter.api.BeforeEach;

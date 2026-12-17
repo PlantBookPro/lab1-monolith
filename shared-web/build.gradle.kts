@@ -12,6 +12,7 @@ dependencyManagement {
 dependencies {
     api(project(":shared-lib"))
     api("org.springframework:spring-webmvc")
+    api("org.springframework:spring-tx")
     compileOnly("jakarta.servlet:jakarta.servlet-api")
     compileOnly("org.projectlombok:lombok")
     annotationProcessor("org.projectlombok:lombok")

@@ -1,9 +1,11 @@
 package com.plantarena.tournaments.adapter.out.persistence;
 
+import com.plantarena.tournaments.infrastructure.persistence.JdbcVotingWindowRepository;
+import com.plantarena.tournaments.infrastructure.persistence.JpaTournamentRepository;
 import com.plantarena.support.PostgresSupport;
 import com.plantarena.tournaments.VotingWindowRepositoryContractTest;
 import com.plantarena.tournaments.domain.Tournament;
-import com.plantarena.tournaments.domain.VotingWindowRepository;
+import com.plantarena.tournaments.application.gateway.VotingWindowRepository;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Set;

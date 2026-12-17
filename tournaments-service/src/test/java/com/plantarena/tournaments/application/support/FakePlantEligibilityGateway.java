@@ -2,7 +2,7 @@ package com.plantarena.tournaments.application.support;
 
 import com.plantarena.tournaments.application.ImageAlreadyReservedException;
 import com.plantarena.tournaments.application.PlantNotReservableException;
-import com.plantarena.tournaments.application.port.out.PlantEligibilityGateway;
+import com.plantarena.tournaments.application.gateway.PlantEligibilityGateway;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;

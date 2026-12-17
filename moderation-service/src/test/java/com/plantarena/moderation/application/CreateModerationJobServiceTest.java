@@ -1,5 +1,6 @@
 package com.plantarena.moderation.application;
 
+import com.plantarena.moderation.application.usecase.CreateModerationJobService;
 import com.plantarena.moderation.application.support.InMemoryModerationJobRepository;
 import com.plantarena.moderation.domain.ModerationJob;
 import com.plantarena.moderation.domain.ModerationJobStatus;

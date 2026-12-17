@@ -2,7 +2,7 @@ package com.plantarena.feed;
 
 import com.plantarena.feed.domain.FeedCard;
 import com.plantarena.feed.domain.FeedCardQuery;
-import com.plantarena.feed.domain.FeedCardRepository;
+import com.plantarena.feed.application.gateway.FeedCardRepository;
 import java.time.Instant;
 import java.util.HashSet;
 import java.util.List;

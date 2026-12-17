@@ -1,26 +1,30 @@
 package com.plantarena.tournaments.adapter.in.web;
 
+import com.plantarena.tournaments.presentation.web.GlobalController;
+import com.plantarena.tournaments.presentation.web.TagController;
+import com.plantarena.tournaments.presentation.web.TournamentController;
+import com.plantarena.tournaments.presentation.web.VotingController;
 import com.plantarena.shared.security.AppRole;
 import com.plantarena.shared.security.CurrentActor;
 import com.plantarena.shared.webflux.ReactiveCurrentActorProvider;
-import com.plantarena.tournaments.application.port.in.CancelTournamentUseCase;
-import com.plantarena.tournaments.application.port.in.CreateTournamentUseCase;
-import com.plantarena.tournaments.application.port.in.DeleteTournamentUseCase;
-import com.plantarena.tournaments.application.port.in.GetLeaderboardUseCase;
-import com.plantarena.tournaments.application.port.in.GetTournamentUseCase;
-import com.plantarena.tournaments.application.port.in.InviteUserUseCase;
-import com.plantarena.tournaments.application.port.in.ListEntriesUseCase;
-import com.plantarena.tournaments.application.port.in.ListInvitationsUseCase;
-import com.plantarena.tournaments.application.port.in.ListResultsUseCase;
-import com.plantarena.tournaments.application.port.in.ListRoundsUseCase;
-import com.plantarena.tournaments.application.port.in.ListTournamentsUseCase;
-import com.plantarena.tournaments.application.port.in.OpenRegistrationUseCase;
-import com.plantarena.tournaments.application.port.in.RevokeInvitationUseCase;
-import com.plantarena.tournaments.application.port.in.StartTournamentUseCase;
-import com.plantarena.tournaments.application.port.in.TagsUseCase;
-import com.plantarena.tournaments.application.port.in.UpdateTournamentUseCase;
-import com.plantarena.tournaments.application.port.in.VotingUseCase;
-import com.plantarena.tournaments.application.port.in.WithdrawGlobalEntryUseCase;
+import com.plantarena.tournaments.application.usecase.CancelTournamentUseCase;
+import com.plantarena.tournaments.application.usecase.CreateTournamentUseCase;
+import com.plantarena.tournaments.application.usecase.DeleteTournamentUseCase;
+import com.plantarena.tournaments.application.usecase.GetLeaderboardUseCase;
+import com.plantarena.tournaments.application.usecase.GetTournamentUseCase;
+import com.plantarena.tournaments.application.usecase.InviteUserUseCase;
+import com.plantarena.tournaments.application.usecase.ListEntriesUseCase;
+import com.plantarena.tournaments.application.usecase.ListInvitationsUseCase;
+import com.plantarena.tournaments.application.usecase.ListResultsUseCase;
+import com.plantarena.tournaments.application.usecase.ListRoundsUseCase;
+import com.plantarena.tournaments.application.usecase.ListTournamentsUseCase;
+import com.plantarena.tournaments.application.usecase.OpenRegistrationUseCase;
+import com.plantarena.tournaments.application.usecase.RevokeInvitationUseCase;
+import com.plantarena.tournaments.application.usecase.StartTournamentUseCase;
+import com.plantarena.tournaments.application.usecase.TagsUseCase;
+import com.plantarena.tournaments.application.usecase.UpdateTournamentUseCase;
+import com.plantarena.tournaments.application.usecase.VotingUseCase;
+import com.plantarena.tournaments.application.usecase.WithdrawGlobalEntryUseCase;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
@@ -101,12 +105,12 @@ class DeleteEndpointsNoContentTest {
     void globalWithdrawEmits204() {
         var withdrawEntry = mock(WithdrawGlobalEntryUseCase.class);
         var controller = new GlobalController(
-            mock(com.plantarena.tournaments.application.port.in.GetGlobalInfoUseCase.class),
-            mock(com.plantarena.tournaments.application.port.in.ListGlobalClustersUseCase.class),
-            mock(com.plantarena.tournaments.application.port.in.GetGlobalLeaderboardUseCase.class),
-            mock(com.plantarena.tournaments.application.port.in.SubmitGlobalEntryUseCase.class),
+            mock(com.plantarena.tournaments.application.usecase.GetGlobalInfoUseCase.class),
+            mock(com.plantarena.tournaments.application.usecase.ListGlobalClustersUseCase.class),
+            mock(com.plantarena.tournaments.application.usecase.GetGlobalLeaderboardUseCase.class),
+            mock(com.plantarena.tournaments.application.usecase.SubmitGlobalEntryUseCase.class),
             withdrawEntry,
-            mock(com.plantarena.tournaments.application.port.in.GetMyGlobalEntryUseCase.class),
+            mock(com.plantarena.tournaments.application.usecase.GetMyGlobalEntryUseCase.class),
             actors);
 
         var response = controller.withdraw(UUID.randomUUID()).block();

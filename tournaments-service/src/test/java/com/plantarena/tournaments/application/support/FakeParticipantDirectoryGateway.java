@@ -1,6 +1,6 @@
 package com.plantarena.tournaments.application.support;
 
-import com.plantarena.tournaments.application.port.out.ParticipantDirectoryGateway;
+import com.plantarena.tournaments.application.gateway.ParticipantDirectoryGateway;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;

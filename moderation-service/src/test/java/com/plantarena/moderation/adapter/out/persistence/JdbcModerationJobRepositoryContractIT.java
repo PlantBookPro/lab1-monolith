@@ -1,8 +1,10 @@
 package com.plantarena.moderation.adapter.out.persistence;
 
+import com.plantarena.moderation.application.gateway.ConcurrentJobModificationException;
+import com.plantarena.moderation.infrastructure.persistence.JdbcModerationJobRepository;
 import com.plantarena.moderation.ModerationJobRepositoryContractTest;
 import com.plantarena.moderation.domain.ModerationJob;
-import com.plantarena.moderation.domain.ModerationJobRepository;
+import com.plantarena.moderation.application.gateway.ModerationJobRepository;
 import com.plantarena.support.PostgresSupport;
 import java.time.Instant;
 import java.util.UUID;
@@ -13,7 +15,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.boot.jdbc.test.autoconfigure.JdbcTest;
 import org.springframework.context.annotation.Import;
-import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -70,7 +71,7 @@ class JdbcModerationJobRepositoryContractIT extends ModerationJobRepositoryContr
 
         assertThat(claimed.version()).isEqualTo(first.version() + 1);
         assertThatThrownBy(() -> repository.save(second))
-            .isInstanceOf(OptimisticLockingFailureException.class);
+            .isInstanceOf(ConcurrentJobModificationException.class);
     }
 
     @Test

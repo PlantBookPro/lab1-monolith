@@ -1,5 +1,6 @@
 package com.plantarena.media.application;
 
+import com.plantarena.media.application.usecase.MediaAssetsFacade;
 import com.plantarena.media.api.MediaContent;
 import com.plantarena.media.application.support.InMemoryFileStorage;
 import com.plantarena.media.application.support.InMemoryMediaAssetRepository;

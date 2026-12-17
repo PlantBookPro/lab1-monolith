@@ -1,6 +1,6 @@
 package com.plantarena.media.application.support;
 
-import com.plantarena.media.application.port.out.MediaAssetRepository;
+import com.plantarena.media.application.gateway.MediaAssetRepository;
 import com.plantarena.media.domain.MediaAsset;
 import java.util.Map;
 import java.util.Optional;

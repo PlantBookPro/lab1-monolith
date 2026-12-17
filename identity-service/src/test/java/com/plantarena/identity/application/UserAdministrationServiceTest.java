@@ -1,6 +1,8 @@
 package com.plantarena.identity.application;
 
-import com.plantarena.identity.application.port.in.UserAdministrationUseCase;
+import com.plantarena.identity.application.policy.IdentityAccessPolicy;
+import com.plantarena.identity.application.usecase.UserAdministrationService;
+import com.plantarena.identity.application.usecase.UserAdministrationUseCase;
 import com.plantarena.identity.application.support.FakePasswordHasher;
 import com.plantarena.identity.application.support.InMemoryUserRepository;
 import com.plantarena.identity.domain.UserRole;
@@ -22,7 +24,7 @@ class UserAdministrationServiceTest {
 
     private final InMemoryUserRepository users = new InMemoryUserRepository();
     private final UserAdministrationService service =
-        new UserAdministrationService(users, new FakePasswordHasher(), new IdentityAccessPolicy());
+        new UserAdministrationService(users, new FakePasswordHasher());
 
     private final CurrentActor admin =
         CurrentActor.identified(UUID.randomUUID(), Set.of(AppRole.USER, AppRole.ADMIN));

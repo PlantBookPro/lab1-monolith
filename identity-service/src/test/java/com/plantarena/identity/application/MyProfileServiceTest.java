@@ -1,5 +1,7 @@
 package com.plantarena.identity.application;
 
+import com.plantarena.identity.application.policy.IdentityAccessPolicy;
+import com.plantarena.identity.application.usecase.MyProfileService;
 import com.plantarena.identity.application.support.InMemoryUserRepository;
 import com.plantarena.identity.domain.Email;
 import com.plantarena.identity.domain.User;
@@ -18,7 +20,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class MyProfileServiceTest {
 
     private final InMemoryUserRepository users = new InMemoryUserRepository();
-    private final MyProfileService service = new MyProfileService(users, new IdentityAccessPolicy());
+    private final MyProfileService service = new MyProfileService(users);
 
     @Test
     void пользователь_видит_свой_профиль() {

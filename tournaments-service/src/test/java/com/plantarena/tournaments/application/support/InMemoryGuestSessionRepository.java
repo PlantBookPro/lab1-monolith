@@ -1,7 +1,7 @@
 package com.plantarena.tournaments.application.support;
 
 import com.plantarena.tournaments.domain.GuestSession;
-import com.plantarena.tournaments.domain.GuestSessionRepository;
+import com.plantarena.tournaments.application.gateway.GuestSessionRepository;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;

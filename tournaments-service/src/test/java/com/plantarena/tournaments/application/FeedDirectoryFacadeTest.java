@@ -1,5 +1,6 @@
 package com.plantarena.tournaments.application;
 
+import com.plantarena.tournaments.application.usecase.FeedDirectoryFacade;
 import com.plantarena.tournaments.application.support.InMemoryTournamentEntryRepository;
 import com.plantarena.tournaments.application.support.InMemoryTournamentRepository;
 import com.plantarena.tournaments.application.support.InMemoryVotingWindowRepository;

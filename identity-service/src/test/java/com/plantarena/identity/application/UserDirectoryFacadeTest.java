@@ -1,5 +1,6 @@
 package com.plantarena.identity.application;
 
+import com.plantarena.identity.application.usecase.UserDirectoryFacade;
 import com.plantarena.identity.api.UserDirectory;
 import com.plantarena.identity.application.support.InMemoryUserRepository;
 import com.plantarena.identity.domain.Email;

@@ -1,12 +1,14 @@
 package com.plantarena.tournaments.application;
 
+import com.plantarena.shared.transaction.TransactionExecutor;
+import com.plantarena.tournaments.application.usecase.CloseVotingWindowService;
 import com.plantarena.shared.event.IntegrationEventPublisher;
 import com.plantarena.tournaments.api.event.EntryEliminatedEvent;
 import com.plantarena.tournaments.api.event.TournamentFinishedEvent;
 import com.plantarena.tournaments.api.event.VotingWindowClosedEvent;
 import com.plantarena.tournaments.api.event.VotingWindowOpenedEvent;
-import com.plantarena.tournaments.application.port.out.PlantEligibilityGateway;
-import com.plantarena.tournaments.application.port.out.PlantLifecycleGateway;
+import com.plantarena.tournaments.application.gateway.PlantEligibilityGateway;
+import com.plantarena.tournaments.application.gateway.PlantLifecycleGateway;
 import com.plantarena.tournaments.application.support.FakeEventPublisher;
 import com.plantarena.tournaments.application.support.FakePlantEligibilityGateway;
 import com.plantarena.tournaments.application.support.FakePlantLifecycleGateway;
@@ -76,7 +78,7 @@ class CloseVotingWindowServiceTest {
         entry3 = admit(UUID.randomUUID(), reservation3 = UUID.randomUUID(), plant3 = UUID.randomUUID());
 
         service = new CloseVotingWindowService(windows, tournaments, entries, eligibility,
-            plantLifecycle, eventPublisher, txTemplate());
+            plantLifecycle, eventPublisher, TransactionExecutor.direct());
     }
 
     @Test
@@ -248,16 +250,5 @@ class CloseVotingWindowServiceTest {
             new VotingWindow.ParticipantSeed(entry1, UUID.randomUUID(), NOW),
             new VotingWindow.ParticipantSeed(entry2, UUID.randomUUID(), NOW),
             new VotingWindow.ParticipantSeed(entry3, UUID.randomUUID(), NOW));
-    }
-
-    /** TransactionTemplate без менеджера транзакций: выполняет действие сразу (unit). */
-    private org.springframework.transaction.support.TransactionTemplate txTemplate() {
-        return new org.springframework.transaction.support.TransactionTemplate() {
-            @Override
-            public void executeWithoutResult(java.util.function.Consumer<
-                    org.springframework.transaction.TransactionStatus> action) {
-                action.accept(new org.springframework.transaction.support.SimpleTransactionStatus());
-            }
-        };
     }
 }

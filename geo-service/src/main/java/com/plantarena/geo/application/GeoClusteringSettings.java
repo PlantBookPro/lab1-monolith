@@ -1,9 +1,5 @@
 package com.plantarena.geo.application;
 
-import org.springframework.boot.context.properties.ConfigurationProperties;
-
-
-@ConfigurationProperties(prefix = "plantarena.geo")
 public record GeoClusteringSettings(int geohashPrecision) {
 
     public GeoClusteringSettings {

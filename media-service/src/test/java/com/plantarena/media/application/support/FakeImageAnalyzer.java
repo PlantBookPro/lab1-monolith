@@ -1,7 +1,7 @@
 package com.plantarena.media.application.support;
 
 import com.plantarena.media.domain.AnalyzedImage;
-import com.plantarena.media.domain.ImageAnalyzer;
+import com.plantarena.media.application.gateway.ImageAnalyzer;
 
 /** Детерминированный анализатор для application-тестов: заданный результат. */
 public class FakeImageAnalyzer implements ImageAnalyzer {

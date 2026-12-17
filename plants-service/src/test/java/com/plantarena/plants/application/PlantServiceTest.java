@@ -1,8 +1,9 @@
 package com.plantarena.plants.application;
 
+import com.plantarena.plants.application.usecase.PlantService;
 import com.plantarena.plants.api.PlantNotFoundException;
 import com.plantarena.plants.api.event.PlantSubmittedEvent;
-import com.plantarena.plants.application.port.in.SubmitPlantUseCase;
+import com.plantarena.plants.application.usecase.SubmitPlantUseCase;
 import com.plantarena.plants.application.support.FakeIntegrationEventPublisher;
 import com.plantarena.plants.application.support.FakeMediaAssetClaims;
 import com.plantarena.plants.application.support.FakeMediaAssets;
@@ -13,7 +14,7 @@ import com.plantarena.plants.domain.ImageFingerprint;
 import com.plantarena.plants.domain.ImageRestriction;
 import com.plantarena.plants.domain.ModerationStatus;
 import com.plantarena.plants.domain.Plant;
-import com.plantarena.plants.domain.PlantRepository;
+import com.plantarena.plants.application.gateway.PlantRepository;
 import com.plantarena.plants.domain.PlantReservation;
 import com.plantarena.shared.security.AccessDeniedException;
 import com.plantarena.shared.security.AppRole;
@@ -47,8 +48,7 @@ class PlantServiceTest {
     private final FakeMediaAssetClaims mediaClaims = new FakeMediaAssetClaims();
     private final FakeIntegrationEventPublisher events = new FakeIntegrationEventPublisher();
     private final PlantService service = new PlantService(plants, restrictions, reservations,
-        mediaAssets, mediaClaims, new PlantsAccessPolicy(), events,
-        Clock.fixed(NOW, ZoneOffset.UTC));
+        mediaAssets, mediaClaims, events, Clock.fixed(NOW, ZoneOffset.UTC));
 
     private final UUID ownerId = UUID.randomUUID();
     private final CurrentActor owner =

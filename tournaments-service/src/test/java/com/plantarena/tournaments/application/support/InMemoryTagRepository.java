@@ -1,7 +1,7 @@
 package com.plantarena.tournaments.application.support;
 
 import com.plantarena.tournaments.domain.Tag;
-import com.plantarena.tournaments.domain.TagRepository;
+import com.plantarena.tournaments.application.gateway.TagRepository;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;

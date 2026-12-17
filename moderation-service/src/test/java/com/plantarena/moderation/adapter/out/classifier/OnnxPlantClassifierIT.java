@@ -1,6 +1,7 @@
 package com.plantarena.moderation.adapter.out.classifier;
 
-import com.plantarena.moderation.application.port.out.PlantClassifier;
+import com.plantarena.moderation.infrastructure.classifier.OnnxPlantClassifier;
+import com.plantarena.moderation.application.gateway.PlantClassifier;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;

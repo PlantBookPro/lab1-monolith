@@ -1,7 +1,7 @@
 package com.plantarena.plants.application.support;
 
 import com.plantarena.plants.PlantRepositoryContractTest;
-import com.plantarena.plants.domain.PlantRepository;
+import com.plantarena.plants.application.gateway.PlantRepository;
 import org.junit.jupiter.api.DisplayName;
 
 @DisplayName("Контракт PlantRepository: in-memory фейк")

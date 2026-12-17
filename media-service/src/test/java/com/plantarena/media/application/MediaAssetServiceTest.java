@@ -1,5 +1,6 @@
 package com.plantarena.media.application;
 
+import com.plantarena.media.application.usecase.MediaAssetService;
 import com.plantarena.media.api.AssetInUseException;
 import com.plantarena.media.application.support.FakeImageAnalyzer;
 import com.plantarena.media.application.support.InMemoryAssetClaimRepository;
@@ -33,8 +34,7 @@ class MediaAssetServiceTest {
     private final FakeImageAnalyzer analyzer = new FakeImageAnalyzer(
         new AnalyzedImage(ImageFormat.PNG, 2, 1, new int[] {0xFF000000, 0xFF112233}));
     private final MediaAssetService service =
-        new MediaAssetService(repository, analyzer, storage, claims,
-            new MediaAccessPolicy(), Clock.systemUTC());
+        new MediaAssetService(repository, analyzer, storage, claims, Clock.systemUTC());
 
     private final UUID ownerId = UUID.randomUUID();
     private final CurrentActor owner = CurrentActor.identified(ownerId, Set.of(AppRole.USER));

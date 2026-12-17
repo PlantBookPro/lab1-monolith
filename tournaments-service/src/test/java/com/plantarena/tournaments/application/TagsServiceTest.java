@@ -1,13 +1,15 @@
 package com.plantarena.tournaments.application;
 
+import com.plantarena.tournaments.application.policy.TournamentsAccessPolicy;
+import com.plantarena.tournaments.application.usecase.TagsService;
 import com.plantarena.shared.security.AccessDeniedException;
 import com.plantarena.shared.security.AppRole;
 import com.plantarena.shared.security.CurrentActor;
-import com.plantarena.tournaments.application.port.in.TagsUseCase;
+import com.plantarena.tournaments.application.usecase.TagsUseCase;
 import com.plantarena.tournaments.application.support.InMemoryTagRepository;
 import com.plantarena.tournaments.application.support.InMemoryTournamentRepository;
 import com.plantarena.tournaments.domain.Tournament;
-import com.plantarena.tournaments.domain.TournamentRepository;
+import com.plantarena.tournaments.application.gateway.TournamentRepository;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;

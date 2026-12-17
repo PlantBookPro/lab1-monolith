@@ -3,7 +3,7 @@ package com.plantarena.identity;
 import com.plantarena.identity.domain.Email;
 import com.plantarena.identity.domain.GeoPoint;
 import com.plantarena.identity.domain.User;
-import com.plantarena.identity.domain.UserRepository;
+import com.plantarena.identity.application.gateway.UserRepository;
 import com.plantarena.identity.domain.UserRole;
 import com.plantarena.identity.domain.UserStatus;
 import java.util.ArrayList;

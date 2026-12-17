@@ -2,7 +2,7 @@ package com.plantarena.plants.application.support;
 
 import com.plantarena.plants.domain.ModerationStatus;
 import com.plantarena.plants.domain.Plant;
-import com.plantarena.plants.domain.PlantRepository;
+import com.plantarena.plants.application.gateway.PlantRepository;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;

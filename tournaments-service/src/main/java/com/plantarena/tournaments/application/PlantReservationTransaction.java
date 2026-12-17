@@ -1,15 +1,14 @@
 package com.plantarena.tournaments.application;
 
-import com.plantarena.tournaments.application.port.out.PlantEligibilityGateway;
+import com.plantarena.shared.transaction.TransactionExecutor;
+import com.plantarena.tournaments.application.gateway.PlantEligibilityGateway;
 import java.util.UUID;
 import java.util.function.Function;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
-import org.springframework.transaction.support.TransactionTemplate;
 
 /** Owns the local transaction so compensation also observes commit failures. */
 @Slf4j
-final class PlantReservationTransaction {
+public final class PlantReservationTransaction {
 
     private final PlantEligibilityGateway eligibility;
     private UUID reservationId;
@@ -18,14 +17,14 @@ final class PlantReservationTransaction {
         this.eligibility = eligibility;
     }
 
-    static <T> T execute(TransactionTemplate transactions, PlantEligibilityGateway eligibility,
-                         Function<PlantReservationTransaction, T> action) {
-        if (TransactionSynchronizationManager.isActualTransactionActive()) {
+    public static <T> T execute(TransactionExecutor tx, PlantEligibilityGateway eligibility,
+                                Function<PlantReservationTransaction, T> action) {
+        if (tx.isActualTransactionActive()) {
             throw new IllegalStateException("Reservation transaction must own its commit boundary");
         }
         var reservation = new PlantReservationTransaction(eligibility);
         try {
-            return transactions.execute(status -> action.apply(reservation));
+            return tx.execute(() -> action.apply(reservation));
         } catch (RuntimeException failure) {
             if (reservation.reservationId != null) {
                 try {
@@ -40,7 +39,7 @@ final class PlantReservationTransaction {
         }
     }
 
-    UUID reserve(UUID ownerId, UUID plantId, UUID idempotencyKey) {
+    public UUID reserve(UUID ownerId, UUID plantId, UUID idempotencyKey) {
         if (reservationId != null) {
             throw new IllegalStateException("Only one reservation per submission is supported");
         }

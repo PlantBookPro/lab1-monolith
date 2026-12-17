@@ -1,13 +1,15 @@
 package com.plantarena.tournaments.application;
 
+import com.plantarena.tournaments.application.policy.TournamentsAccessPolicy;
+import com.plantarena.tournaments.application.usecase.GlobalQueryService;
 import com.plantarena.shared.security.AppRole;
 import com.plantarena.shared.security.CurrentActor;
 import com.plantarena.shared.web.PaginationParams;
-import com.plantarena.tournaments.application.port.in.GetGlobalLeaderboardUseCase.GlobalLeaderboard;
-import com.plantarena.tournaments.application.port.in.GetGlobalLeaderboardUseCase.Item;
-import com.plantarena.tournaments.application.port.in.ListGlobalClustersUseCase.GlobalCluster;
-import com.plantarena.tournaments.application.port.in.ListGlobalClustersUseCase;
-import com.plantarena.tournaments.application.port.in.SubmitGlobalEntryUseCase;
+import com.plantarena.tournaments.application.usecase.GetGlobalLeaderboardUseCase.GlobalLeaderboard;
+import com.plantarena.tournaments.application.usecase.GetGlobalLeaderboardUseCase.Item;
+import com.plantarena.tournaments.application.usecase.ListGlobalClustersUseCase.GlobalCluster;
+import com.plantarena.tournaments.application.usecase.ListGlobalClustersUseCase;
+import com.plantarena.tournaments.application.usecase.SubmitGlobalEntryUseCase;
 import com.plantarena.tournaments.application.support.InMemoryQualificationEpochRepository;
 import com.plantarena.tournaments.application.support.InMemoryTournamentEntryRepository;
 import com.plantarena.tournaments.application.support.InMemoryVotingWindowRepository;

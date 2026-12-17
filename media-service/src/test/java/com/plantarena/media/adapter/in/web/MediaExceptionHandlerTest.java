@@ -1,5 +1,6 @@
 package com.plantarena.media.adapter.in.web;
 
+import com.plantarena.media.presentation.web.MediaExceptionHandler;
 import com.plantarena.media.application.FileTooLargeException;
 import com.plantarena.media.application.MediaAssetNotFoundException;
 import com.plantarena.media.domain.ImageResolutionTooHighException;

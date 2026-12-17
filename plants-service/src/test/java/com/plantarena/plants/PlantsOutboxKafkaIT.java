@@ -4,7 +4,7 @@ import com.plantarena.plants.api.PlantModerationStatus;
 import com.plantarena.plants.api.event.PlantModerationDecidedEvent;
 import com.plantarena.plants.domain.ImageFingerprint;
 import com.plantarena.plants.domain.Plant;
-import com.plantarena.plants.domain.PlantRepository;
+import com.plantarena.plants.application.gateway.PlantRepository;
 import com.plantarena.shared.event.IntegrationEventPublisher;
 import com.plantarena.shared.event.KafkaTopics;
 import com.plantarena.shared.event.OutboxStore;

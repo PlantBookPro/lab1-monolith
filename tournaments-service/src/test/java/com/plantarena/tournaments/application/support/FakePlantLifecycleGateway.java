@@ -1,7 +1,7 @@
 package com.plantarena.tournaments.application.support;
 
-import com.plantarena.tournaments.application.port.out.PlantLifecycleGateway;
-import com.plantarena.tournaments.application.port.out.PlantLifecycleGateway.RestrictionKind;
+import com.plantarena.tournaments.application.gateway.PlantLifecycleGateway;
+import com.plantarena.tournaments.application.gateway.PlantLifecycleGateway.RestrictionKind;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;

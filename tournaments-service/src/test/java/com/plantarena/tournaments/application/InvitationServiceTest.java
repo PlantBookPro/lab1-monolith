@@ -1,15 +1,17 @@
 package com.plantarena.tournaments.application;
 
+import com.plantarena.tournaments.application.usecase.InvitationService;
+import com.plantarena.tournaments.application.usecase.TournamentAdministrationService;
 import com.plantarena.shared.security.AppRole;
 import com.plantarena.shared.security.CurrentActor;
-import com.plantarena.tournaments.application.port.in.AcceptInvitationUseCase;
-import com.plantarena.tournaments.application.port.in.CreateTournamentUseCase;
-import com.plantarena.tournaments.application.port.in.DeclineInvitationUseCase;
-import com.plantarena.tournaments.application.port.in.InviteUserUseCase;
-import com.plantarena.tournaments.application.port.in.OpenRegistrationUseCase;
-import com.plantarena.tournaments.application.port.in.RevokeInvitationUseCase;
-import com.plantarena.tournaments.application.port.out.ParticipantDirectoryGateway;
-import com.plantarena.tournaments.application.port.out.PlantDirectoryGateway;
+import com.plantarena.tournaments.application.usecase.AcceptInvitationUseCase;
+import com.plantarena.tournaments.application.usecase.CreateTournamentUseCase;
+import com.plantarena.tournaments.application.usecase.DeclineInvitationUseCase;
+import com.plantarena.tournaments.application.usecase.InviteUserUseCase;
+import com.plantarena.tournaments.application.usecase.OpenRegistrationUseCase;
+import com.plantarena.tournaments.application.usecase.RevokeInvitationUseCase;
+import com.plantarena.tournaments.application.gateway.ParticipantDirectoryGateway;
+import com.plantarena.tournaments.application.gateway.PlantDirectoryGateway;
 import com.plantarena.tournaments.application.support.FakeEventPublisher;
 import com.plantarena.tournaments.application.support.FakeParticipantDirectoryGateway;
 import com.plantarena.tournaments.application.support.FakePlantDirectoryGateway;
@@ -45,12 +47,11 @@ class InvitationServiceTest {
         new FakeParticipantDirectoryGateway();
     private final FakeEventPublisher events = new FakeEventPublisher();
     private final Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
-    private final TournamentsAccessPolicy accessPolicy = new TournamentsAccessPolicy();
     private final TournamentAdministrationService administration =
         new TournamentAdministrationService(tournaments, new InMemoryTagRepository(),
-            invitations, eligibility, accessPolicy, clock);
+            invitations, eligibility, clock);
     private final InvitationService service = new InvitationService(tournaments, invitations,
-        eligibility, plantDirectory, participants, accessPolicy, events, clock, transactionTemplate());
+        eligibility, plantDirectory, participants, events, clock);
 
     private final UUID organizerId = UUID.randomUUID();
     private final CurrentActor organizer =
@@ -96,8 +97,8 @@ class InvitationServiceTest {
 
         // дедлайн прошёл: время фиксировано на NOW.plusSeconds(2)
         InvitationService lateService = new InvitationService(tournaments, invitations,
-            eligibility, plantDirectory, participants, accessPolicy, events,
-            Clock.fixed(NOW.plusSeconds(2), ZoneOffset.UTC), transactionTemplate());
+            eligibility, plantDirectory, participants, events,
+            Clock.fixed(NOW.plusSeconds(2), ZoneOffset.UTC));
         assertThatThrownBy(() -> lateService.invite(organizer, tournamentId, userId))
             .isInstanceOf(RegistrationClosedException.class);
     }
@@ -218,16 +219,6 @@ class InvitationServiceTest {
             .accept(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), true, NOW);
         assertThatThrownBy(() -> service.revoke(organizer, tournamentId, acceptedId))
             .isInstanceOf(TournamentStateConflictException.class);
-    }
-
-    private static org.springframework.transaction.support.TransactionTemplate transactionTemplate() {
-        return new org.springframework.transaction.support.TransactionTemplate() {
-            @Override
-            public <T> T execute(org.springframework.transaction.support.TransactionCallback<T> action) {
-                return action.doInTransaction(
-                    new org.springframework.transaction.support.SimpleTransactionStatus());
-            }
-        };
     }
 
 }

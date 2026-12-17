@@ -1,7 +1,7 @@
 package com.plantarena.tournaments;
 
 import com.plantarena.tournaments.domain.QualificationEpoch;
-import com.plantarena.tournaments.domain.QualificationEpochRepository;
+import com.plantarena.tournaments.application.gateway.QualificationEpochRepository;
 import java.time.Instant;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;

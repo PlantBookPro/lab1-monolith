@@ -1,8 +1,10 @@
 package com.plantarena.tournaments.application;
 
+import com.plantarena.tournaments.application.policy.TournamentsAccessPolicy;
+import com.plantarena.tournaments.application.usecase.TournamentQueryService;
 import com.plantarena.shared.security.AppRole;
 import com.plantarena.shared.security.CurrentActor;
-import com.plantarena.tournaments.application.port.in.ListTournamentsUseCase;
+import com.plantarena.tournaments.application.usecase.ListTournamentsUseCase;
 import com.plantarena.tournaments.application.support.InMemoryInvitationRepository;
 import com.plantarena.tournaments.application.support.InMemoryTagRepository;
 import com.plantarena.tournaments.application.support.InMemoryTournamentEntryRepository;

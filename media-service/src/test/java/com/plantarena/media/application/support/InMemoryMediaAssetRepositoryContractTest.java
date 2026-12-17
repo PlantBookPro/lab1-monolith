@@ -1,7 +1,7 @@
 package com.plantarena.media.application.support;
 
 import com.plantarena.media.MediaAssetRepositoryContractTest;
-import com.plantarena.media.application.port.out.MediaAssetRepository;
+import com.plantarena.media.application.gateway.MediaAssetRepository;
 import org.junit.jupiter.api.DisplayName;
 
 @DisplayName("Контракт MediaAssetRepository: in-memory фейк")

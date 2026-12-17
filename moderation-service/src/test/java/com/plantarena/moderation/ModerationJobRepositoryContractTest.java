@@ -1,7 +1,7 @@
 package com.plantarena.moderation;
 
 import com.plantarena.moderation.domain.ModerationJob;
-import com.plantarena.moderation.domain.ModerationJobRepository;
+import com.plantarena.moderation.application.gateway.ModerationJobRepository;
 import com.plantarena.moderation.domain.ModerationJobStatus;
 import com.plantarena.moderation.domain.ModerationReasonCode;
 import java.time.Instant;

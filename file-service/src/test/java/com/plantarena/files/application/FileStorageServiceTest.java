@@ -1,15 +1,18 @@
 package com.plantarena.files.application;
 
+import com.plantarena.files.application.dto.FileResult;
+import com.plantarena.files.application.gateway.ObjectStorage;
+import com.plantarena.files.application.gateway.StoredFileRepository;
+import com.plantarena.files.application.usecase.FileStorageService;
 import com.plantarena.files.domain.EmptyFileException;
 import com.plantarena.files.domain.FileNotFoundException;
 import com.plantarena.files.domain.FileTooLargeException;
-import com.plantarena.files.domain.ObjectStorage;
 import com.plantarena.files.domain.StoredFile;
-import com.plantarena.files.domain.StoredFileRepository;
 import com.plantarena.shared.security.AccessDeniedException;
 import com.plantarena.shared.security.AppRole;
 import com.plantarena.shared.security.CurrentActor;
 import com.plantarena.shared.security.NotIdentifiedException;
+import com.plantarena.shared.transaction.TransactionExecutor;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -32,7 +35,7 @@ class FileStorageServiceTest {
     private final InMemoryFileRepo repo = new InMemoryFileRepo();
     private final InMemoryObjectStorage storage = new InMemoryObjectStorage();
     private final FileStorageService service = new FileStorageService(
-        repo, storage, new FileAccessPolicy(), Clock.fixed(NOW, ZoneOffset.UTC));
+        repo, storage, TransactionExecutor.direct(), Clock.fixed(NOW, ZoneOffset.UTC));
 
     private final CurrentActor alice = CurrentActor.identified(UUID.randomUUID(), EnumSet.of(AppRole.USER));
     private final CurrentActor bob = CurrentActor.identified(UUID.randomUUID(), EnumSet.of(AppRole.USER));

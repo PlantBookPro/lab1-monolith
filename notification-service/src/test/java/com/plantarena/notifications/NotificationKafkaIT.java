@@ -1,6 +1,6 @@
 package com.plantarena.notifications;
 
-import com.plantarena.notifications.domain.NotificationRepository;
+import com.plantarena.notifications.application.gateway.NotificationRepository;
 import com.plantarena.notifications.domain.NotificationType;
 import com.plantarena.shared.event.KafkaTopics;
 import com.plantarena.support.PostgresSupport;

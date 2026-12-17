@@ -18,14 +18,14 @@ public final class ImageFingerprinter {
         digest.update(longBytes(image.width()));
         digest.update(longBytes(image.height()));
         for (int pixel : image.argb()) {
-            digest.update((byte) (pixel >> 16)); 
-            digest.update((byte) (pixel >> 8));  
-            digest.update((byte) pixel);         
+            digest.update((byte) (pixel >> 16));
+            digest.update((byte) (pixel >> 8));
+            digest.update((byte) pixel);
         }
         return new ImageFingerprint(HexFormat.of().formatHex(digest.digest()), ALGORITHM_VERSION);
     }
 
-    
+
     public String rawSha256(byte[] content) {
         return HexFormat.of().formatHex(sha256().digest(content));
     }

@@ -2,7 +2,7 @@ package com.plantarena.tournaments.application.support;
 
 import com.plantarena.tournaments.domain.EntryStatus;
 import com.plantarena.tournaments.domain.TournamentEntry;
-import com.plantarena.tournaments.domain.TournamentEntryRepository;
+import com.plantarena.tournaments.application.gateway.TournamentEntryRepository;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;

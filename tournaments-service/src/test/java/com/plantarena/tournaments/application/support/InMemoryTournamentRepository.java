@@ -2,8 +2,8 @@ package com.plantarena.tournaments.application.support;
 
 import com.plantarena.tournaments.domain.InvitationStatus;
 import com.plantarena.tournaments.domain.Tournament;
-import com.plantarena.tournaments.domain.TournamentRepository;
-import com.plantarena.tournaments.domain.TournamentRepository.TournamentFilter;
+import com.plantarena.tournaments.application.gateway.TournamentRepository;
+import com.plantarena.tournaments.application.gateway.TournamentRepository.TournamentFilter;
 import com.plantarena.tournaments.domain.TournamentStatus;
 import com.plantarena.tournaments.domain.TournamentType;
 import java.time.Instant;

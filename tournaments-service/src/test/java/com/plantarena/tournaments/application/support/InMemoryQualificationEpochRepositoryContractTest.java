@@ -1,7 +1,7 @@
 package com.plantarena.tournaments.application.support;
 
 import com.plantarena.tournaments.QualificationEpochRepositoryContractTest;
-import com.plantarena.tournaments.domain.QualificationEpochRepository;
+import com.plantarena.tournaments.application.gateway.QualificationEpochRepository;
 import java.util.UUID;
 
 class InMemoryQualificationEpochRepositoryContractTest

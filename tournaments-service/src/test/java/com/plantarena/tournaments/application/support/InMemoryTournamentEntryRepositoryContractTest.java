@@ -1,8 +1,8 @@
 package com.plantarena.tournaments.application.support;
 
 import com.plantarena.tournaments.TournamentEntryRepositoryContractTest;
-import com.plantarena.tournaments.domain.TournamentEntryRepository;
-import com.plantarena.tournaments.domain.TournamentRepository;
+import com.plantarena.tournaments.application.gateway.TournamentEntryRepository;
+import com.plantarena.tournaments.application.gateway.TournamentRepository;
 
 /** Фейк честен контракту TournamentEntryRepository. */
 class InMemoryTournamentEntryRepositoryContractTest

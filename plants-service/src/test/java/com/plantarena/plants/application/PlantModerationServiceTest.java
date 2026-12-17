@@ -1,5 +1,6 @@
 package com.plantarena.plants.application;
 
+import com.plantarena.plants.application.usecase.PlantModerationService;
 import com.plantarena.plants.api.ModerationAlreadyDecidedException;
 import com.plantarena.plants.api.PlantModeration;
 import com.plantarena.plants.api.PlantNotFoundException;
@@ -9,7 +10,7 @@ import com.plantarena.plants.application.support.FakeMediaAssetClaims;
 import com.plantarena.plants.application.support.InMemoryPlantRepository;
 import com.plantarena.plants.domain.ImageFingerprint;
 import com.plantarena.plants.domain.Plant;
-import com.plantarena.plants.domain.PlantRepository;
+import com.plantarena.plants.application.gateway.PlantRepository;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;

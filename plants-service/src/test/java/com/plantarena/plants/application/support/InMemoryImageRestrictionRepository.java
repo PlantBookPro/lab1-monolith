@@ -1,7 +1,7 @@
 package com.plantarena.plants.application.support;
 
 import com.plantarena.plants.domain.ImageRestriction;
-import com.plantarena.plants.domain.ImageRestrictionRepository;
+import com.plantarena.plants.application.gateway.ImageRestrictionRepository;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;

@@ -1,10 +1,12 @@
 package com.plantarena.tournaments.application;
 
+import com.plantarena.tournaments.application.policy.TournamentsAccessPolicy;
+import com.plantarena.tournaments.application.usecase.VotingQueryService;
 import com.plantarena.shared.security.AppRole;
 import com.plantarena.shared.security.CurrentActor;
-import com.plantarena.tournaments.application.port.in.GetLeaderboardUseCase;
-import com.plantarena.tournaments.application.port.in.ListResultsUseCase;
-import com.plantarena.tournaments.application.port.in.ListRoundsUseCase;
+import com.plantarena.tournaments.application.usecase.GetLeaderboardUseCase;
+import com.plantarena.tournaments.application.usecase.ListResultsUseCase;
+import com.plantarena.tournaments.application.usecase.ListRoundsUseCase;
 import com.plantarena.tournaments.application.support.InMemoryInvitationRepository;
 import com.plantarena.tournaments.application.support.InMemoryTournamentEntryRepository;
 import com.plantarena.tournaments.application.support.InMemoryTournamentRepository;
