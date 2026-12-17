@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plant Arena — Потоки данных (Лабораторная №4)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .flow-edge {
+      transition: opacity 0.2s ease, stroke-width 0.2s ease;
+    }
+    .flow-node {
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.15s ease;
+    }
+    .flow-node:hover rect.node-box {
+      stroke-width: 2.4;
+    }
+    .kafka-dash {
+      stroke-dasharray: 7 4;
+      animation: kafkaFlow 1.4s linear infinite;
+    }
+    @keyframes kafkaFlow {
+      to {
+        stroke-dashoffset: -22;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 md:p-6 m-0">
+  <div class="max-w-6xl mx-auto space-y-4">
+    <!-- Header -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-lg font-semibold">Plant Arena — Диаграмма потоков данных (Лабораторная №4)</h1>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+            Нажмите на любой сервис или топик, чтобы подсветить только его связи. Фильтры сверху переключают слой потоков.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <button data-filter="all" class="filter-btn px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">Все потоки</button>
+          <button data-filter="kafka" class="filter-btn px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)]">Только Kafka</button>
+          <button data-filter="http" class="filter-btn px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)]">Только HTTP / Feign</button>
+          <button data-filter="db" class="filter-btn px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)]">Только БД / Файлы</button>
+          <button id="resetSel" class="px-3 py-1.5 rounded-lg border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Сбросить выбор</button>
+        </div>
+      </div>
+
+      <!-- Legend -->
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 border-t border-[var(--border)] text-xs text-[var(--muted-foreground)]">
+        <div class="flex items-center gap-2">
+          <svg width="38" height="12"><line x1="2" y1="6" x2="32" y2="6" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="6 3"/><polygon points="30,2 37,6 30,10" fill="#f59e0b"/></svg>
+          <span><strong class="text-[var(--foreground)]">Через Kafka</strong> (Outbox → 3 брокера → Inbox + DLQ)</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <svg width="38" height="12"><line x1="2" y1="6" x2="32" y2="6" stroke="#3b82f6" stroke-width="2.2"/><polygon points="30,2 37,6 30,10" fill="#3b82f6"/></svg>
+          <span><strong class="text-[var(--foreground)]">HTTP / Feign</strong> (синхронные запросы и JWT-проверка)</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <svg width="38" height="12"><line x1="2" y1="6" x2="32" y2="6" stroke="#10b981" stroke-width="2"/><polygon points="30,2 37,6 30,10" fill="#10b981"/></svg>
+          <span><strong class="text-[var(--foreground)]">PostgreSQL / Disk</strong> (изолированная БД каждого сервиса)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Diagram Card -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 overflow-x-auto">
+      <svg id="diagram" viewBox="0 0 1180 740" class="w-full min-w-[920px] h-auto select-none">
+        <defs>
+          <marker id="arrow-kafka" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b" />
+          </marker>
+          <marker id="arrow-http" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#3b82f6" />
+          </marker>
+          <marker id="arrow-db" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981" />
+          </marker>
+        </defs>
+
+        <!-- Kafka Cluster Backdrop -->
+        <rect x="24" y="300" width="1132" height="130" rx="14" fill="#f59e0b" fill-opacity="0.07" stroke="#f59e0b" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="6 4"/>
+        <text x="42" y="324" fill="#f59e0b" font-size="13" font-weight="700">
+          Apache Kafka Cluster — 3 брокера (kafka-1, kafka-2, kafka-3 · KRaft · replication-factor=3 · min.insync.replicas=2)
+        </text>
+
+        <!-- Layer: Edges -->
+        <g id="edges"></g>
+
+        <!-- Layer: Nodes -->
+        <g id="nodes"></g>
+      </svg>
+    </div>
+
+    <!-- Details Inspector -->
+    <div id="inspector" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 text-xs space-y-2">
+      <div class="font-semibold text-sm" id="insp-title">Обзор архитектуры</div>
+      <div class="text-[var(--muted-foreground)]" id="insp-desc">
+        Выберите узел на схеме, чтобы увидеть его базу данных, входящие/исходящие Kafka-события и синхронные HTTP-вызовы.
+      </div>
+      <div id="insp-list" class="grid grid-cols-1 md:grid-cols-2 gap-2 pt-1"></div>
+    </div>
+  </div>
+
+  <script>
+    const nodes = [
+      { id: 'client', x: 24, y: 20, w: 145, h: 48, kind: 'entry', title: 'Клиент / Swagger', sub: 'REST + Bearer JWT', info: 'Внешние запросы идут только через api-gateway (:8080).' },
+      { id: 'gateway', x: 205, y: 20, w: 951, h: 48, kind: 'infra', title: 'api-gateway (:8080)', sub: 'Маршрутизация /api/v1/** и агрегированный Swagger UI для 9 сервисов', info: 'Внутренние /internal/** маршруты наружу закрыты.' },
+
+      // Row 1 Services
+      { id: 'identity', x: 24, y: 112, w: 185, h: 68, kind: 'svc', title: 'identity-service', sub: ':8081 · JWT, роли, профили', info: 'Историк пользователей, BCrypt-пароли, JWT-выдача и проверка актёра для всех сервисов.' },
+      { id: 'files', x: 244, y: 112, w: 185, h: 68, kind: 'svc', title: 'file-service (NEW)', sub: ':8089 · Загрузка / выдача', info: 'Новый сервис для загрузки, хранения и скачивания файлов (/api/v1/storage/files и /internal/storage/files).' },
+      { id: 'media', x: 464, y: 112, w: 185, h: 68, kind: 'svc', title: 'media-service', sub: ':8082 · Ассеты, отпечатки', info: 'Проверяет JPEG/PNG, строит ImageFingerprint, хранит байты через file-service и слушает media.claims.v1.' },
+      { id: 'plants', x: 684, y: 112, w: 205, h: 68, kind: 'svc', title: 'plants-service', sub: ':8083 · Растения, резервы', info: 'Публикует события через Outbox в Kafka и принимает решения модерации / гибели / снятия резерва из Kafka.' },
+      { id: 'moderation', x: 924, y: 112, w: 232, h: 68, kind: 'svc', title: 'moderation-service', sub: ':8084 · ONNX MobileNetV2', info: 'Слушает PlantSubmitted в Kafka, классифицирует фото (забирая байты из media) и пишет решение в Outbox → Kafka.' },
+
+      // Row 1 DBs
+      { id: 'db_identity', x: 44, y: 214, w: 145, h: 42, kind: 'db', title: 'DB: identity', sub: 'app_user, role', info: 'PostgreSQL база identity.' },
+      { id: 'db_files', x: 244, y: 214, w: 185, h: 42, kind: 'db', title: 'DB: files + Disk Volume', sub: 'stored_file · /storage/files', info: 'Метаданные в PostgreSQL (files) + бинарные файлы в Docker volume file-storage.' },
+      { id: 'db_media', x: 484, y: 214, w: 145, h: 42, kind: 'db', title: 'DB: media', sub: 'media_asset, claim, inbox', info: 'PostgreSQL база media + таблица inbox_event.' },
+      { id: 'db_plants', x: 699, y: 214, w: 175, h: 42, kind: 'db', title: 'DB: plants', sub: 'plant, outbox, inbox', info: 'PostgreSQL база plants + outbox_event + inbox_event.' },
+      { id: 'db_moderation', x: 945, y: 214, w: 190, h: 42, kind: 'db', title: 'DB: moderation', sub: 'job, outbox, inbox', info: 'PostgreSQL база moderation + outbox_event + inbox_event.' },
+
+      // Kafka Topics inside Band (y = 344)
+      { id: 't_mod', x: 44, y: 346, w: 205, h: 62, kind: 'topic', title: 'plant.moderation.v1', sub: 'PlantSubmitted · Decision · Decided', info: '3 партиции, RF=3, min.ISR=2 (+ -dlt).' },
+      { id: 't_claims', x: 274, y: 346, w: 195, h: 62, kind: 'topic', title: 'media.claims.v1', sub: 'PublicityUpdated · ClaimReleased', info: '3 партиции, RF=3, min.ISR=2 (+ -dlt).' },
+      { id: 't_life', x: 494, y: 346, w: 205, h: 62, kind: 'topic', title: 'plant.lifecycle.v1', sub: 'RegisterDeath · Release · PlantDied', info: '3 партиции, RF=3, min.ISR=2 (+ -dlt).' },
+      { id: 't_tourn', x: 724, y: 346, w: 215, h: 62, kind: 'topic', title: 'tournament.lifecycle.v1', sub: 'Window · Invite · Start · Finish', info: '3 партиции, RF=3, min.ISR=2 (+ -dlt).' },
+      { id: 't_notif', x: 964, y: 346, w: 175, h: 62, kind: 'topic', title: 'notification.requests.v1', sub: 'NotificationRequested', info: '3 партиции, RF=3, min.ISR=2 (+ -dlt).' },
+
+      // Row 3 Services
+      { id: 'geo', x: 44, y: 486, w: 195, h: 68, kind: 'svc', title: 'geo-service', sub: ':8085 · WebFlux + R2DBC', info: 'Реактивный сервис гео-кластеризации участников глобального турнира (geohash).' },
+      { id: 'tournaments', x: 304, y: 486, w: 245, h: 68, kind: 'svc', title: 'tournaments-service', sub: ':8086 · Турниры, окна, голоса', info: 'Пишет события окон/турниров и команды гибели/снятия резерва в Outbox → Kafka; слушает PlantModerationDecided.' },
+      { id: 'feed', x: 614, y: 486, w: 215, h: 68, kind: 'svc', title: 'feed-service', sub: ':8087 · WebFlux · Лента', info: 'Обновляет проекцию карточек из Kafka (VotingWindowOpened/Closed) и фильтрует их через Feign.' },
+      { id: 'notif', x: 894, y: 486, w: 245, h: 68, kind: 'svc', title: 'notification-service (NEW)', sub: ':8088 · Уведомления Kafka', info: 'Слушает события из 4 топиков Kafka с дедупликацией в inbox_event и отдаёт /api/v1/notifications.' },
+
+      // Row 3 DBs
+      { id: 'db_geo', x: 64, y: 590, w: 155, h: 42, kind: 'db', title: 'DB: geo', sub: 'cluster_snapshot (R2DBC)', info: 'PostgreSQL база geo (R2DBC).' },
+      { id: 'db_tournaments', x: 334, y: 590, w: 185, h: 42, kind: 'db', title: 'DB: tournaments', sub: 'tournament, outbox, inbox', info: 'PostgreSQL база tournaments + outbox_event + inbox_event.' },
+      { id: 'db_feed', x: 634, y: 590, w: 175, h: 42, kind: 'db', title: 'DB: feed', sub: 'feed_card, inbox_event', info: 'PostgreSQL база feed + inbox_event.' },
+      { id: 'db_notif', x: 919, y: 590, w: 195, h: 42, kind: 'db', title: 'DB: notifications', sub: 'notification, inbox_event', info: 'PostgreSQL база notifications + inbox_event.' }
+    ];
+
+    const edges = [
+      // Gateway HTTP
+      { from: 'client', to: 'gateway', type: 'http', label: 'REST HTTP / Bearer JWT', pts: [[169, 44], [205, 44]] },
+      { from: 'gateway', to: 'identity', type: 'http', label: 'HTTP /api/v1/users, /me, /auth', pts: [[240, 68], [240, 88], [116, 88], [116, 112]] },
+      { from: 'gateway', to: 'files', type: 'http', label: 'HTTP /api/v1/storage/files/**', pts: [[336, 68], [336, 112]] },
+      { from: 'gateway', to: 'media', type: 'http', label: 'HTTP /api/v1/files/**', pts: [[556, 68], [556, 112]] },
+      { from: 'gateway', to: 'plants', type: 'http', label: 'HTTP /api/v1/plants/**', pts: [[786, 68], [786, 112]] },
+      { from: 'gateway', to: 'tournaments', type: 'http', label: 'HTTP /api/v1/tournaments, /global, /windows', pts: [[905, 68], [905, 92], [410, 92], [410, 486]] },
+      { from: 'gateway', to: 'feed', type: 'http', label: 'HTTP /api/v1/feed/**', pts: [[912, 68], [912, 275], [722, 275], [722, 486]] },
+      { from: 'gateway', to: 'notif', type: 'http', label: 'HTTP /api/v1/notifications/**', pts: [[1135, 68], [1135, 94], [1164, 94], [1164, 520], [1139, 520]] },
+
+      // DB Connections
+      { from: 'identity', to: 'db_identity', type: 'db', label: 'JDBC', pts: [[116, 180], [116, 214]] },
+      { from: 'files', to: 'db_files', type: 'db', label: 'JDBC + IO', pts: [[336, 180], [336, 214]] },
+      { from: 'media', to: 'db_media', type: 'db', label: 'JDBC', pts: [[556, 180], [556, 214]] },
+      { from: 'plants', to: 'db_plants', type: 'db', label: 'JDBC', pts: [[786, 180], [786, 214]] },
+      { from: 'moderation', to: 'db_moderation', type: 'db', label: 'JDBC', pts: [[1040, 180], [1040, 214]] },
+      { from: 'geo', to: 'db_geo', type: 'db', label: 'R2DBC', pts: [[141, 554], [141, 590]] },
+      { from: 'tournaments', to: 'db_tournaments', type: 'db', label: 'JPA / JDBC', pts: [[426, 554], [426, 590]] },
+      { from: 'feed', to: 'db_feed', type: 'db', label: 'JdbcClient', pts: [[721, 554], [721, 590]] },
+      { from: 'notif', to: 'db_notif', type: 'db', label: 'JDBC', pts: [[1016, 554], [1016, 590]] },
+
+      // Sync HTTP / Feign between services
+      { from: 'media', to: 'files', type: 'http', label: 'HTTP/Feign: store, load, delete байтов', pts: [[464, 146], [429, 146]] },
+      { from: 'plants', to: 'media', type: 'http', label: 'HTTP/Feign: metadata, claim(false)', pts: [[684, 146], [649, 146]] },
+      { from: 'moderation', to: 'media', type: 'http', label: 'HTTP/Feign: байты для ONNX', pts: [[924, 130], [902, 130], [902, 98], [585, 98], [585, 112]] },
+      { from: 'tournaments', to: 'geo', type: 'http', label: 'HTTP/Feign: assignClusters', pts: [[304, 520], [239, 520]] },
+      { from: 'feed', to: 'tournaments', type: 'http', label: 'HTTP/Feign: voted, participated, guest', pts: [[614, 520], [549, 520]] },
+      { from: 'tournaments', to: 'plants', type: 'http', label: 'HTTP/Feign: getPlant, reserve, confirm', pts: [[515, 486], [515, 282], [735, 282], [735, 180]] },
+      { from: 'feed', to: 'plants', type: 'http', label: 'HTTP/Feign: getPlant', pts: [[685, 486], [685, 290], [755, 290], [755, 180]] },
+      { from: 'tournaments', to: 'identity', type: 'http', label: 'HTTP/Feign: profile, location, actors', pts: [[335, 486], [335, 456], [12, 456], [12, 146], [24, 146]] },
+      { from: 'files', to: 'identity', type: 'http', label: 'HTTP/Feign: actors (JWT)', pts: [[244, 146], [209, 146]] },
+
+      // Kafka Flows (Outbox -> Kafka -> Inbox)
+      { from: 'plants', to: 't_mod', type: 'kafka', label: 'Kafka Outbox: PlantSubmitted, PlantModerationDecided', pts: [[715, 180], [715, 270], [125, 270], [125, 346]] },
+      { from: 't_mod', to: 'moderation', type: 'kafka', label: 'Kafka Inbox: PlantSubmitted', pts: [[180, 346], [180, 278], [970, 278], [970, 180]] },
+      { from: 'moderation', to: 't_mod', type: 'kafka', label: 'Kafka Outbox: ModerationDecisionRecorded', pts: [[1005, 180], [1005, 286], [210, 286], [210, 346]] },
+      { from: 't_mod', to: 'plants', type: 'kafka', label: 'Kafka Inbox: ModerationDecisionRecorded', pts: [[155, 346], [155, 264], [740, 264], [740, 180]] },
+      { from: 't_mod', to: 'tournaments', type: 'kafka', label: 'Kafka Inbox: PlantModerationDecided', pts: [[146, 408], [146, 444], [375, 444], [375, 486]] },
+      { from: 't_mod', to: 'notif', type: 'kafka', label: 'Kafka Inbox: PlantModerationDecided', pts: [[195, 408], [195, 464], [935, 464], [935, 486]] },
+
+      { from: 'plants', to: 't_claims', type: 'kafka', label: 'Kafka Outbox: PublicityUpdated, ClaimReleased', pts: [[765, 180], [765, 256], [370, 256], [370, 346]] },
+      { from: 't_claims', to: 'media', type: 'kafka', label: 'Kafka Inbox: PublicityUpdated, ClaimReleased', pts: [[415, 346], [415, 272], [530, 272], [530, 180]] },
+
+      { from: 'tournaments', to: 't_life', type: 'kafka', label: 'Kafka Outbox: RegisterPlantDeath, ReleaseReservation', pts: [[445, 486], [445, 444], [555, 444], [555, 408]] },
+      { from: 't_life', to: 'plants', type: 'kafka', label: 'Kafka Inbox: RegisterPlantDeath, ReleaseReservation', pts: [[615, 346], [615, 266], [820, 266], [820, 180]] },
+      { from: 'plants', to: 't_life', type: 'kafka', label: 'Kafka Outbox: PlantDied', pts: [[845, 180], [845, 276], [640, 276], [640, 346]] },
+      { from: 't_life', to: 'notif', type: 'kafka', label: 'Kafka Inbox: PlantDied', pts: [[645, 408], [645, 456], [965, 456], [965, 486]] },
+
+      { from: 'tournaments', to: 't_tourn', type: 'kafka', label: 'Kafka Outbox: WindowOpened/Closed, Invite, Start, Eliminated, Finish', pts: [[475, 486], [475, 438], [790, 438], [790, 408]] },
+      { from: 't_tourn', to: 'feed', type: 'kafka', label: 'Kafka Inbox: VotingWindowOpened, VotingWindowClosed', pts: [[830, 408], [830, 448], [750, 448], [750, 486]] },
+      { from: 't_tourn', to: 'notif', type: 'kafka', label: 'Kafka Inbox: Invite, Start, Eliminated, Finish', pts: [[870, 408], [870, 448], [1005, 448], [1005, 486]] },
+
+      { from: 't_notif', to: 'notif', type: 'kafka', label: 'Kafka Inbox: NotificationRequested', pts: [[1050, 408], [1050, 486]] }
+    ];
+
+    const svgNodes = document.getElementById('nodes');
+    const svgEdges = document.getElementById('edges');
+    let currentFilter = 'all';
+    let selectedNode = null;
+
+    const palette = {
+      entry: { fill: '#64748b20', stroke: '#94a3b8' },
+      infra: { fill: '#6366f120', stroke: '#818cf8' },
+      svc: { fill: '#3b82f618', stroke: '#3b82f6' },
+      db: { fill: '#10b98118', stroke: '#10b981' },
+      topic: { fill: '#f59e0b22', stroke: '#f59e0b' }
+    };
+
+    function renderEdges() {
+      svgEdges.innerHTML = '';
+      edges.forEach((e, idx) => {
+        const d = e.pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p[0]} ${p[1]}`).join(' ');
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', d);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('data-type', e.type);
+        path.setAttribute('data-from', e.from);
+        path.setAttribute('data-to', e.to);
+        path.setAttribute('data-idx', idx);
+        const color = e.type === 'kafka' ? '#f59e0b' : e.type === 'http' ? '#3b82f6' : '#10b981';
+        path.setAttribute('stroke', color);
+        path.setAttribute('stroke-width', e.type === 'kafka' ? '2.2' : '1.7');
+        path.setAttribute('marker-end', `url(#arrow-${e.type})`);
+        path.setAttribute('class', `flow-edge ${e.type === 'kafka' ? 'kafka-dash' : ''}`);
+        svgEdges.appendChild(path);
+      });
+    }
+
+    function renderNodes() {
+      svgNodes.innerHTML = '';
+      nodes.forEach(n => {
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', 'flow-node');
+        g.setAttribute('data-id', n.id);
+        const st = palette[n.kind];
+
+        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        rect.setAttribute('x', n.x);
+        rect.setAttribute('y', n.y);
+        rect.setAttribute('width', n.w);
+        rect.setAttribute('height', n.h);
+        rect.setAttribute('rx', n.kind === 'db' ? '8' : '10');
+        rect.setAttribute('fill', st.fill);
+        rect.setAttribute('stroke', st.stroke);
+        rect.setAttribute('stroke-width', '1.6');
+        rect.setAttribute('class', 'node-box');
+        g.appendChild(rect);
+
+        const title = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        title.setAttribute('x', n.x + n.w / 2);
+        title.setAttribute('y', n.y + (n.h < 50 ? 18 : 28));
+        title.setAttribute('text-anchor', 'middle');
+        title.setAttribute('fill', 'currentColor');
+        title.setAttribute('font-size', n.kind === 'topic' ? '12.5' : '13');
+        title.setAttribute('font-weight', '700');
+        title.textContent = n.title;
+        g.appendChild(title);
+
+        const sub = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        sub.setAttribute('x', n.x + n.w / 2);
+        sub.setAttribute('y', n.y + (n.h < 50 ? 33 : 48));
+        sub.setAttribute('text-anchor', 'middle');
+        sub.setAttribute('fill', 'currentColor');
+        sub.setAttribute('fill-opacity', '0.72');
+        sub.setAttribute('font-size', '11');
+        sub.textContent = n.sub;
+        g.appendChild(sub);
+
+        g.addEventListener('click', () => {
+          selectedNode = selectedNode === n.id ? null : n.id;
+          applyVisibility();
+          updateInspector();
+        });
+        svgNodes.appendChild(g);
+      });
+    }
+
+    function applyVisibility() {
+      const edgeEls = svgEdges.querySelectorAll('.flow-edge');
+      const connectedIds = new Set();
+      if (selectedNode) connectedIds.add(selectedNode);
+
+      edgeEls.forEach(el => {
+        const type = el.getAttribute('data-type');
+        const from = el.getAttribute('data-from');
+        const to = el.getAttribute('data-to');
+        const matchFilter = currentFilter === 'all' || currentFilter === type;
+        const matchNode = !selectedNode || from === selectedNode || to === selectedNode;
+        const visible = matchFilter && matchNode;
+        el.style.opacity = visible ? '1' : '0.07';
+        el.setAttribute('stroke-width', visible && selectedNode ? '2.8' : (type === 'kafka' ? '2.2' : '1.7'));
+        if (visible && selectedNode) {
+          connectedIds.add(from);
+          connectedIds.add(to);
+        }
+      });
+
+      svgNodes.querySelectorAll('.flow-node').forEach(el => {
+        const id = el.getAttribute('data-id');
+        if (!selectedNode) {
+          el.style.opacity = '1';
+        } else {
+          el.style.opacity = connectedIds.has(id) ? '1' : '0.25';
+        }
+      });
+    }
+
+    function updateInspector() {
+      const titleEl = document.getElementById('insp-title');
+      const descEl = document.getElementById('insp-desc');
+      const listEl = document.getElementById('insp-list');
+      listEl.innerHTML = '';
+
+      if (!selectedNode) {
+        titleEl.textContent = 'Обзор архитектуры (Лабораторная №4)';
+        descEl.textContent = 'Нажмите на любой сервис, базу данных или топик Kafka, чтобы увидеть детальный список его связей.';
+        return;
+      }
+
+      const node = nodes.find(n => n.id === selectedNode);
+      titleEl.textContent = node.title;
+      descEl.textContent = node.info;
+
+      const related = edges.filter(e =>
+        (e.from === selectedNode || e.to === selectedNode) &&
+        (currentFilter === 'all' || currentFilter === e.type)
+      );
+
+      related.forEach(e => {
+        const dir = e.from === selectedNode ? `→ ${e.to}` : `← ${e.from}`;
+        const badgeColor = e.type === 'kafka'
+          ? 'bg-amber-500/15 text-amber-500 border-amber-500/30'
+          : e.type === 'http'
+          ? 'bg-blue-500/15 text-blue-400 border-blue-500/30'
+          : 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30';
+        const div = document.createElement('div');
+        div.className = 'border border-[var(--border)] rounded-lg p-2 flex items-center justify-between gap-2';
+        div.innerHTML = `
+          <div>
+            <div class="font-medium">${e.label}</div>
+            <div class="text-[var(--muted-foreground)]">${dir}</div>
+          </div>
+          <span class="px-2 py-0.5 rounded border text-[11px] uppercase ${badgeColor}">${e.type}</span>
+        `;
+        listEl.appendChild(div);
+      });
+    }
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentFilter = btn.getAttribute('data-filter');
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          b.className = 'filter-btn px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)]';
+        });
+        btn.className = 'filter-btn px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium';
+        applyVisibility();
+        updateInspector();
+      });
+    });
+
+    document.getElementById('resetSel').addEventListener('click', () => {
+      selectedNode = null;
+      applyVisibility();
+      updateInspector();
+    });
+
+    renderEdges();
+    renderNodes();
+    applyVisibility();
+  </script>
+</body>
+</html>

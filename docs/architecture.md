@@ -162,9 +162,93 @@ commit и POST — компенсируется идемпотентностью
   - `plants-service` → `notification-service` (`PlantDied` в `plant.lifecycle.v1`)
   - `tournaments-service` → `feed-service` (`VotingWindowOpened`, `VotingWindowClosed` в `tournament.lifecycle.v1`)
   - `tournaments-service` → `notification-service` (`InvitationCreated`, `TournamentStarted`, `EntryEliminated`, `TournamentFinished` в `tournament.lifecycle.v1`)
-  - `plants-service` → `media-service` (`MediaClaimReleased` в `media.claims.v1`)
+  - `plants-service` → `media-service` (`MediaClaimPublicityUpdated`, `MediaClaimReleased` в `media.claims.v1`)
 - **`notification-service` (`:8088`, БД `notifications`):** потребляет события
   из Kafka с дедупликацией по `inbox_event` и отдаёт `/api/v1/notifications/**` через Gateway.
 - **`file-service` (`:8089`, БД `files`):** выделенный сервис загрузки,
   хранения и получения файлов (`/api/v1/storage/files/**` и `/internal/storage/files/**`);
   `media-service` делегирует хранение байтов через `RemoteFileServiceStorage`.
+
+### Диаграмма потоков через Kafka (лаба №4)
+
+```mermaid
+flowchart LR
+    plants["plants-service<br/>(Outbox / Inbox)"]
+    mod["moderation-service<br/>(Outbox / Inbox)"]
+    tourn["tournaments-service<br/>(Outbox / Inbox)"]
+    media["media-service<br/>(Inbox)"]
+    feed["feed-service<br/>(Inbox)"]
+    notif["notification-service<br/>(Inbox)"]
+
+    subgraph kafka["Kafka Cluster: kafka-1, kafka-2, kafka-3 (RF=3, min.ISR=2)"]
+        t_mod["topic: plant.moderation.v1"]
+        t_claims["topic: media.claims.v1"]
+        t_life["topic: plant.lifecycle.v1"]
+        t_tourn["topic: tournament.lifecycle.v1"]
+        t_notif["topic: notification.requests.v1"]
+    end
+
+    plants -.->|"через Kafka: PlantSubmitted"| t_mod
+    t_mod -.->|"через Kafka: PlantSubmitted"| mod
+
+    mod -.->|"через Kafka: ModerationDecisionRecorded"| t_mod
+    t_mod -.->|"через Kafka: ModerationDecisionRecorded"| plants
+
+    plants -.->|"через Kafka: PlantModerationDecided"| t_mod
+    t_mod -.->|"через Kafka: PlantModerationDecided"| tourn
+    t_mod -.->|"через Kafka: PlantModerationDecided"| notif
+
+    plants -.->|"через Kafka: PublicityUpdated, ClaimReleased"| t_claims
+    t_claims -.->|"через Kafka: обновить/снять claim"| media
+
+    tourn -.->|"через Kafka: RegisterPlantDeath, ReleaseReservation"| t_life
+    t_life -.->|"через Kafka: гибель / снятие резерва"| plants
+
+    plants -.->|"через Kafka: PlantDied"| t_life
+    t_life -.->|"через Kafka: PlantDied"| notif
+
+    tourn -.->|"через Kafka: WindowOpened, WindowClosed"| t_tourn
+    t_tourn -.->|"через Kafka: обновить карточки ленты"| feed
+
+    tourn -.->|"через Kafka: Invite, Start, Eliminated, Finish"| t_tourn
+    t_tourn -.->|"через Kafka: уведомления по турнирам"| notif
+
+    t_notif -.->|"через Kafka: NotificationRequested"| notif
+```
+
+### Базы данных и синхронные HTTP / Feign-запросы (лаба №4)
+
+```mermaid
+flowchart TB
+    client["Клиент / Swagger UI"] -->|"HTTP /api/v1/**"| gw["api-gateway :8080"]
+
+    gw --> identity["identity-service :8081"]
+    gw --> files["file-service :8089"]
+    gw --> media["media-service :8082"]
+    gw --> plants["plants-service :8083"]
+    gw --> tourn["tournaments-service :8086"]
+    gw --> feed["feed-service :8087"]
+    gw --> notif["notification-service :8088"]
+
+    identity <-->|"JDBC"| db_id[("DB: identity")]
+    files <-->|"JDBC + Disk"| db_files[("DB: files + Volume")]
+    media <-->|"JDBC"| db_media[("DB: media")]
+    plants <-->|"JDBC"| db_plants[("DB: plants")]
+    mod["moderation-service :8084"] <-->|"JDBC"| db_mod[("DB: moderation")]
+    geo["geo-service :8085"] <-->|"R2DBC"| db_geo[("DB: geo")]
+    tourn <-->|"JPA / JDBC"| db_tourn[("DB: tournaments")]
+    feed <-->|"JdbcClient"| db_feed[("DB: feed")]
+    notif <-->|"JDBC"| db_notif[("DB: notifications")]
+
+    media -->|"Feign: сохранить/скачать байты"| files
+    plants -->|"Feign: metadata, claim(false)"| media
+    mod -->|"Feign: байты фото для ONNX"| media
+    tourn -->|"Feign: getPlant, reserve, confirm"| plants
+    tourn -->|"Feign: assignClusters"| geo
+    tourn -->|"Feign: profile, location"| identity
+    feed -->|"Feign: voted, participated, guest"| tourn
+    feed -->|"Feign: getPlant"| plants
+    feed -->|"Feign: getProfile"| identity
+```
+
+Интерактивная версия диаграммы также сохранена в `docs/architecture-dataflow.html`.
