@@ -1,10 +1,11 @@
-# Архитектура лабы №2 — микросервисы
+# Архитектура Plant Arena (лаба №4 — микросервисы, Kafka, S3)
 
-Монолит лабы №1 разрезан на 7 сервисов по bounded contexts (план разрезания —
-`docs/plans/2026-10-23-lab2-microservices.md`; исходник — ветка `main`).
-Инфраструктура: Eureka (service discovery), Config Server, Spring Cloud
-Gateway. Все межсервисные вызовы — Feign/HTTP через Eureka; события —
-HTTP-команды и polling (ADR-015).
+Монолит лабы №1 декомпозирован на 9 доменных сервисов (`identity`, `file`,
+`media`, `plants`, `moderation`, `geo`, `tournaments`, `feed`, `notification`) +
+инфраструктуру (Eureka, Config Server, Spring Cloud Gateway, 3-брокерный кластер
+Kafka KRaft и MinIO S3). Синхронные запросы выполняются по Feign/HTTP через
+Eureka, а события и команды жизненного цикла доставляются через Kafka
+(Transactional Outbox → Kafka → Consumer Inbox + DLT).
 
 ## Общая диаграмма
 
@@ -15,71 +16,78 @@ graph TD
     subgraph infra
         eureka[eureka-server<br/>:8761]
         config[config-server<br/>:8888]
+        kafka[Kafka Cluster x3<br/>kafka-1..3 :9092]
+        minio[(MinIO S3<br/>:9000 / :9001)]
     end
 
     gateway[api-gateway<br/>:8080]
 
     subgraph services
         identity[identity-service<br/>:8081]
+        files[file-service<br/>:8089]
         media[media-service<br/>:8082]
         plants[plants-service<br/>:8083]
         moderation[moderation-service<br/>:8084]
         geo[geo-service<br/>:8085]
         tournaments[tournaments-service<br/>:8086]
         feed[feed-service<br/>:8087]
+        notification[notification-service<br/>:8088]
     end
 
-    postgres[(postgres:5432<br/>7 БД)]
+    postgres[(postgres:5432<br/>9 БД)]
 
     client -->|/api/v1/**| gateway
-    gateway -->|lb://| identity & media & plants & tournaments & feed
-    eureka -. регистрация/lookup .-> gateway & identity & media & plants & moderation & geo & tournaments & feed
-    config -. конфигурация .-> identity & media & plants & moderation & geo & tournaments & feed
-    identity & media & plants & moderation & geo & tournaments & feed --> postgres
+    gateway -->|lb://| identity & files & media & plants & tournaments & feed & notification
+    eureka -. регистрация/lookup .-> gateway & identity & files & media & plants & moderation & geo & tournaments & feed & notification
+    config -. конфигурация .-> identity & files & media & plants & moderation & geo & tournaments & feed & notification
+    identity & files & media & plants & moderation & geo & tournaments & feed & notification --> postgres
+    files --> minio
+    media & plants & moderation & tournaments & feed & notification -.->|Outbox / Inbox| kafka
 ```
 
 Gateway маршрутизирует `/api/v1/**` по префиксам путей (tournaments, feed,
-plants, media, identity) на `lb://<service>` через Eureka; прямые маршруты
-`/<service>/swagger-ui/**`, `/<service>/v3/api-docs/**` и ресурсы Swagger
-со `StripPrefix=1` — для документации. Автоматические discovery-маршруты
-отключены; внутренние API через gateway недоступны. Запросы с сегментами
-`.`/`..` отклоняются до маршрутизации. Конфигурация:
-`api-gateway/src/main/resources/application.yml`.
+plants, media, storage/files, notifications, identity) на `lb://<service>` через
+Eureka; прямые маршруты `/<service>/swagger-ui/**`, `/<service>/v3/api-docs/**`
+и ресурсы Swagger со `StripPrefix=1` — для агрегированного Swagger UI
+(9 сервисов). Автоматические discovery-маршруты отключены; внутренние API через
+gateway недоступны. Запросы с сегментами `.`/`..` отклоняются до
+маршрутизации. Конфигурация: `api-gateway/src/main/resources/application.yml`.
 
-## Граф зависимостей Feign (направление вызовов)
+## Граф синхронных зависимостей Feign (направление вызовов)
 
 ```mermaid
 graph LR
     identity[identity]
+    files[file]
     media[media]
     plants[plants]
     moderation[moderation]
     geo[geo]
     tournaments[tournaments]
     feed[feed]
+    notification[notification]
 
-    media -->|actor| identity
-    plants -->|actor; asset metadata/claims; events| identity & media & tournaments
-    moderation -->|content; pending/decision| media & plants
-    tournaments -->|actor/profile/location; plant/reservations/death; clusters; projections| identity & plants & geo & feed
+    files -->|actor| identity
+    media -->|actor; S3 objects| identity & files
+    plants -->|actor; metadata/claim false| identity & media
+    moderation -->|content| media
+    tournaments -->|actor/profile/location; plant/reserve/confirm; clusters| identity & plants & geo
     feed -->|actor/profile; plant; voted/participated/guest-session| identity & plants & tournaments
+    notification -->|actor| identity
 ```
 
 Текстом (потребитель → поставщики):
 
 | Сервис (Feign-клиент) | Вызывает | Что берёт |
 |---|---|---|
-| media | identity | `CurrentActor` по userId |
-| plants | identity | `CurrentActor` |
-| plants | media | метаданные/контент asset, `claim/release` (ADR-008) |
-| plants | tournaments | событие `PlantModerationDecided` (HTTP POST) |
-| moderation | media | байты файла для инференса |
-| moderation | plants | PENDING-растения (polling), решение модерации |
-| tournaments | identity | actor, профиль, локация |
-| tournaments | plants | растение, резерв/подтверждение/освобождение, гибель |
+| file, media, plants, tournaments, feed, notification | identity | `CurrentActor` по userId (при проверке JWT) |
+| media | file | сохранение/чтение/удаление байтов объектов в MinIO S3 |
+| plants | media | метаданные asset, первичный `claim(false)` (ADR-008) |
+| moderation | media | байты файла для инференса ONNX |
+| tournaments | identity | профиль, локация |
+| tournaments | plants | растение, резерв/подтверждение (`release` в tx — через Kafka) |
 | tournaments | geo | кластеризация эпохи (ADR-012) |
-| tournaments | feed | проекция окна (открытие/закрытие) |
-| feed | identity | actor, публичный профиль |
+| feed | identity | публичный профиль |
 | feed | plants | публичные данные растения |
 | feed | tournaments | оценённые entry, турниры участия, гостевая сессия |
 
@@ -95,15 +103,17 @@ graph LR
 Миграции Flyway перенесены без изменений (`classpath:db/migration`,
 схема внутри БД = имени контекста).
 
-| Сервис | База | Доступ |
+| Сервис | База / хранилище | Доступ |
 |---|---|---|
-| identity-service | `identity` | JDBC (JPA) |
-| media-service | `media` | JDBC (JPA) |
-| plants-service | `plants` | JDBC (JPA) |
-| moderation-service | `moderation` | JDBC (JPA) |
-| tournaments-service | `tournaments` | JDBC (JPA, блочно через `Blocking` — ADR-014) |
+| identity-service | `identity` | JDBC (`JdbcClient`) |
+| media-service | `media` | JDBC (`JdbcClient`) |
+| plants-service | `plants` | JDBC (`JdbcClient`) |
+| moderation-service | `moderation` | JDBC (`JdbcClient`) |
+| tournaments-service | `tournaments` | JPA + JDBC (`Blocking` — ADR-014) |
 | geo-service | `geo` | R2DBC (миграции — JDBC Flyway) |
-| feed-service | `feed` | JdbcClient (WebFlux) |
+| feed-service | `feed` | JDBC (`JdbcClient`, WebFlux) |
+| notification-service | `notifications` | JDBC (`JdbcClient`) |
+| file-service | `files` + MinIO S3 (`plant-arena-files`) | JDBC (`JdbcClient`) + AWS S3 SDK v2 |
 
 ## Порты
 
@@ -117,32 +127,39 @@ graph LR
 | geo-service | 8085 |
 | tournaments-service | 8086 |
 | feed-service | 8087 |
+| notification-service | 8088 |
+| file-service | 8089 |
 | eureka-server | 8761 |
 | config-server | 8888 |
+| minio (S3 API / Console) | 9000 / 9001 |
+| kafka-1, kafka-2, kafka-3 | 9092 (внутри compose-сети) |
 | postgres | 5432 (внутри compose-сети) |
 
-## Доставка событий (лаба №2)
+## Доставка событий (лаба №4 — Kafka Outbox/Inbox)
 
-| Событие | Издатель → Потребитель | Доставка | Идемпотентность |
+| Событие / команда | Издатель → Потребитель | Топик Kafka (`RF=3`, `min.ISR=2`) | Идемпотентность |
 |---|---|---|---|
-| `PlantModerationDecided` | plants → tournaments | `@TransactionalEventListener(AFTER_COMMIT)` → Feign `POST /internal/events/plant-moderation-decided` (ADR-015) | повтор — no-op по состоянию заявки (INVITED/READY/терминальные) |
-| `VotingWindowOpened` / `VotingWindowClosed` | tournaments → feed | Feign `POST /internal/feed/projections` / `DELETE /internal/feed/projections/{windowId}` | создание/удаление карточек окна по windowId |
-| `PlantSubmitted` | plants → moderation | **polling**: moderation опрашивает `GET /internal/plants?moderationStatus=PENDING` (fixedDelay 5с) | создание задания идемпотентно по plantId |
+| `PlantSubmitted` | plants → moderation | `plant.moderation.v1` | `inbox_event` + `findLatestByPlantId` |
+| `ModerationDecisionRecorded` | moderation → plants | `plant.moderation.v1` | `inbox_event` + no-op/stale по статусу |
+| `PlantModerationDecided` | plants → tournaments, notification | `plant.moderation.v1` | `inbox_event` (`UNIQUE(event_id)`) |
+| `MediaClaimPublicityUpdated`, `MediaClaimReleased` | plants → media | `media.claims.v1` | `inbox_event` + idempotent upsert/delete |
+| `RegisterPlantDeathRequested`, `ReleasePlantReservationRequested` | tournaments → plants | `plant.lifecycle.v1` | `inbox_event` + DEAD/RELEASED статус |
+| `PlantDied` | plants → notification | `plant.lifecycle.v1` | `inbox_event` (`UNIQUE(event_id)`) |
+| `VotingWindowOpened`, `VotingWindowClosed` | tournaments → feed | `tournament.lifecycle.v1` | `inbox_event` + upsert/delete по `windowId` |
+| `InvitationCreated`, `TournamentStarted`, `EntryEliminated`, `TournamentFinished` | tournaments → notification | `tournament.lifecycle.v1` | `inbox_event` (`UNIQUE(event_id)`) |
+| `NotificationRequested` | (любой) → notification | `notification.requests.v1` | `inbox_event` (`UNIQUE(event_id)`) |
 | retry заданий модерации | moderation (внутренний) | `ModerationJobPoller` (fixedDelay 2с, backoff 1с→…→кап 1ч) | по состоянию задания |
 
-Outbox/Kafka — план лабы №4 (context map, «Эволюция»); в лабе №2
-AFTER_COMMIT-relay без outbox может потерять событие при падении между
-commit и POST — компенсируется идемпотентностью команд и polling
-(ADR-015).
+Ошибочные сообщения после исчерпания retry в `DefaultErrorHandler` отправляются в соответствующие DLT-топики (`*-dlt`).
 
 ## Стеки сервисов
 
 | Сервис | Web | Доступ к данным |
 |---|---|---|
-| identity, media, plants, moderation | Spring MVC | JPA |
-| tournaments | WebFlux | JPA блочно (`shared-webflux.Blocking`, ADR-014) |
+| identity, file, media, plants, moderation, notification | Spring MVC | `JdbcClient` |
+| tournaments | WebFlux | JPA + JDBC (`shared-webflux.Blocking`, ADR-014) |
 | geo | WebFlux | R2DBC |
-| feed | WebFlux | JdbcClient |
+| feed | WebFlux | `JdbcClient` |
 
 Общие модули: `shared-lib` (security, ApiError, события — без веб-стека),
 `shared-web` (servlet-фильтры/обработчик), `shared-webflux` (reactive-аналоги)

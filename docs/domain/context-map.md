@@ -18,16 +18,18 @@ graph TD
     tournaments[tournaments<br/>турниры, окна, голоса, счёт]
     feed[feed<br/>лента, проекция карточек]
 
-    plants -->|ACL: метаданные asset, команды задействованности| media
-    moderation -->|ACL: PlantSubmitted / recordDecision| plants
+    media -->|ACL: store/load/delete байтов| files[file-service<br/>StoredFile, S3 ObjectStorage]
+    plants -->|ACL: метаданные asset, claim(false)/Kafka| media
+    moderation -->|ACL: PlantSubmitted / recordDecision (Kafka)| plants
     moderation -->|ACL: loadContent (байты)| media
     tournaments -->|ACL: CurrentActor, UserDirectory| identity
-    tournaments -->|ACL: PlantEligibility, PlantDirectory, PlantLifecycle| plants
+    tournaments -->|ACL: PlantEligibility, PlantDirectory, PlantLifecycle (Kafka)| plants
     tournaments -->|ACL: ClusteringGateway| geo
     feed -->|read-порты| tournaments
     feed -->|read-порты| plants
     feed -->|read-порты| media
     feed -->|read-порты| identity
+    notifications[notification-service<br/>Notification, Inbox] -.->|Kafka: moderation, lifecycle, tournaments| plants & tournaments
 ```
 
 ## Допустимые зависимости (раздел 4.3 требований)
@@ -35,12 +37,14 @@ graph TD
 | Контекст | Может обращаться к `api` контекстов | Тип отношения |
 |---|---|---|
 | identity | — | Upstream для всех; Open Host Service (CurrentActor, публичный профиль, `UserDirectory` — итерация 5) |
-| media | — | Upstream для plants, moderation, feed |
+| files | — | Upstream для media; хранение бинарных объектов в MinIO S3 |
+| media | files | Downstream к `file-service` (`ObjectStorage`); Upstream для plants, moderation, feed |
 | geo | — | Upstream для tournaments; получает координаты во входной команде, сам identity не читает |
-| plants | media | Customer–Supplier; ACL над `MediaAsset`, команды задействованности `MediaAssetClaims` (ADR-008) |
-| moderation | plants, media | Downstream: подписан на `PlantSubmitted` (adapter.in.events), решение командой `plants.api.PlantModeration.recordDecision`; байты файла — `media.api.MediaAssets.loadContent` (ACL adapter.out.media) |
-| tournaments | identity, plants, geo | Downstream; ACL `PlantEligibility`, `PlantDirectory`, `ParticipantDirectory`, `ClusteringGateway` (geo — итерация 7); подписан на `PlantModerationDecided` (adapter.in.events, та же tx — ADR-010); публикует `TournamentStarted`, `EntryEliminated`, `TournamentFinished` (в tx старта/закрытия окна — ADR-010/011) и `VotingWindowOpened`, `VotingWindowClosed` (в tx открытия/закрытия окна — проекция feed, итерация 8) |
-| feed | tournaments, plants, media, identity | Downstream, только чтение через read-порты |
+| plants | media | Customer–Supplier; ACL над `MediaAsset`, команды задействованности `MediaAssetClaims` (ADR-008: `claim(false)` Feign, `claim(true)`/`release` через Kafka `media.claims.v1`) |
+| moderation | plants, media | Downstream: подписан на `PlantSubmitted` (Kafka `plant.moderation.v1`), решение командой `ModerationDecisionRecorded` (Kafka `plant.moderation.v1`); байты файла — `media.api.MediaAssets.loadContent` (ACL adapter.out.media) |
+| tournaments | identity, plants, geo | Downstream; ACL `PlantEligibility`, `PlantDirectory`, `ParticipantDirectory`, `ClusteringGateway`; подписан на `PlantModerationDecided` (Kafka `plant.moderation.v1`); публикует `TournamentStarted`, `EntryEliminated`, `TournamentFinished`, `InvitationCreated`, `VotingWindowOpened`, `VotingWindowClosed` (Outbox → Kafka `tournament.lifecycle.v1`); гибель и снятие резерва — Outbox → Kafka `plant.lifecycle.v1` |
+| feed | tournaments, plants, media, identity | Downstream, только чтение через read-порты + проекция из Kafka `tournament.lifecycle.v1` |
+| notifications | — | Downstream-потребитель Kafka (`plant.moderation.v1`, `plant.lifecycle.v1`, `tournament.lifecycle.v1`, `notification.requests.v1`) с дедупликацией по `inbox_event` |
 
 Правило: контекст использует **только пакет `api`** другого контекста и только
 из своих адаптеров (`adapter.out.<ctx>` / `adapter.in.events`). `domain` и
@@ -66,26 +70,26 @@ graph TD
 
 ## Таблица взаимодействий
 
-| Инициатор | Получатель | Взаимодействие | Тип | Синхронность | Лаба №2 | Лаба №4 |
+| Инициатор | Получатель | Взаимодействие | Тип | Синхронность | Лаба №2 | Лаба №4 (текущее состояние) |
 |---|---|---|---|---|---|---|
+| media | files | `store` / `load` / `delete` бинарных объектов (MinIO S3) | запрос/команда | синхронно | локальный диск (`LocalFileStorage`) | Feign (`RemoteFileServiceStorage`) → MinIO S3 |
 | plants | media | метаданные `MediaAsset` по assetId | запрос через `media.api` | синхронно | Feign | Feign |
-| plants | media | `MediaAssetClaims.claim/release` (задействованность, публичность) | команда | синхронно, в транзакции подачи/архивации | Feign + компенсация | Kafka-команды |
-| moderation | plants | подписка на `PlantSubmitted` | событие | in-process | идемпотентная HTTP-команда + retry | Kafka `plant.moderation.v1` |
-| moderation | plants | `PlantModeration.recordDecision` | команда | синхронно | HTTP-команда | Kafka |
-| moderation | media | метаданные asset для инференса | запрос через `media.api` | синхронно | Feign | Feign |
-| tournaments | identity | `CurrentActor`, публичный профиль | запрос | синхронно | Feign | Feign |
-| tournaments | plants | `PlantEligibility.reserveSubmission/confirmEligibility` | команда/запрос | синхронно | Feign + saga | Kafka-команды |
-| tournaments | plants | `PlantDirectory.findById` (read, проверка APPROVED при принятии) | запрос через `plants.api` | синхронно | Feign | Feign |
-| tournaments | identity | `UserDirectory.findById` (известный активный пользователь) | запрос через `identity.api` | синхронно | Feign | Feign |
-| tournaments | identity | `UserDirectory.findLocation` (координаты для кластеризации, ACL `ParticipantLocationsGateway`) | запрос через `identity.api` | синхронно | Feign | Feign |
-| plants | tournaments | публикация `PlantModerationDecided` (перевод заявки) | событие | синхронно, в tx решения (ADR-010) | outbox → идемпотентная команда | Kafka `plant.moderation.v1` |
-| tournaments | plants | `PlantLifecycle.registerDeath` (закрытие окна: гибель выбывшего + PERMANENT-запрет, устойчивый порядок по plantId) | команда | синхронно, в транзакции закрытия окна (ADR-011) | надёжная команда с повтором (идемпотентность — DEAD-статус plants) | Kafka `plant.lifecycle.v1` |
-| tournaments | geo | `ClusteringGateway.assignClusters` (кластеризация состава эпохи + неизменные снимки, ADR-012) | команда | синхронно, в транзакции открытия эпохи | Feign + идемпотентный повтор по epochId | Kafka-команды |
-| scheduler (tournaments) | `AdvanceGlobalCompetitionUseCase` | границы глобального режима (закрытие квалификации/финала, открытие финала/эпохи — фиксированный порядок, ADR-012) | вызов use case (fixedDelay 2с, идемпотентен) | in-process | scheduler сервиса | scheduler сервиса |
-| feed | tournaments | проекция карточек по событиям `VotingWindowOpened`/`VotingWindowClosed` (создание/удаление карточек окна); read `FeedDirectory` (оцененные entry, турниры участия), `GuestSessionDirectory` (активная сессия по токену) | события + read-порты | синхронно in-process (та же tx — ADR-011) | события внутри tournament-service | outbox → Kafka → проекция |
-| feed | plants | публичные данные растения | запрос через `plants.api` | синхронно | Feign | Feign |
-| feed | media | URL изображения по assetId | запрос через `media.api` | синхронно | Feign | Feign |
-| feed | identity | минимальные публичные сведения о владельце | запрос через `identity.api` | синхронно | Feign | Feign |
+| plants | media | `MediaAssetClaims.claim(false)` (проверка конфликта при подаче) | команда | синхронно | Feign + компенсация | Feign |
+| plants | media | `MediaClaimPublicityUpdated` (`claim(true)` при одобрении), `MediaClaimReleased` (при архивации) | событие/команда | асинхронно | Feign | Outbox → Kafka `media.claims.v1` → Inbox |
+| plants | moderation | публикация `PlantSubmitted` | событие | асинхронно | polling (`GET /internal/plants?moderationStatus=PENDING`) | Outbox → Kafka `plant.moderation.v1` → Inbox |
+| moderation | plants | `ModerationDecisionRecorded` (`PlantModeration.recordDecision`) | команда-событие | асинхронно | HTTP-команда | Outbox → Kafka `plant.moderation.v1` → Inbox |
+| moderation | media | байты файла для ONNX-инференса | запрос через `media.api` | синхронно | Feign | Feign |
+| tournaments | identity | `CurrentActor`, публичный профиль, координаты | запрос | синхронно | Feign | Feign |
+| tournaments | plants | `PlantEligibility.reserveSubmission/confirmEligibility`, `PlantDirectory.findById` | команда/запрос | синхронно | Feign + saga | Feign + saga (`release` при откате tx — Feign fallback) |
+| tournaments | plants | `ReleasePlantReservationRequested` (при отказе/отмене/закрытии окна в tx) | команда | асинхронно | Feign | Outbox → Kafka `plant.lifecycle.v1` → Inbox |
+| plants | tournaments | публикация `PlantModerationDecided` (перевод заявки) | событие | асинхронно | AFTER_COMMIT relay → HTTP | Outbox → Kafka `plant.moderation.v1` → Inbox |
+| tournaments | plants | `RegisterPlantDeathRequested` (`PlantLifecycle.registerDeath` при закрытии окна) | команда | асинхронно | Feign с повтором | Outbox → Kafka `plant.lifecycle.v1` → Inbox |
+| tournaments | geo | `ClusteringGateway.assignClusters` (кластеризация состава эпохи) | команда/запрос | синхронно | Feign | Feign |
+| scheduler (tournaments) | `AdvanceGlobalCompetitionUseCase` | границы глобального режима | вызов use case | in-process | scheduler сервиса | scheduler сервиса |
+| tournaments | feed | проекция карточек по `VotingWindowOpened` / `VotingWindowClosed` | событие | асинхронно | AFTER_COMMIT relay → HTTP | Outbox → Kafka `tournament.lifecycle.v1` → Inbox |
+| feed | tournaments | read `FeedDirectory`, `GuestSessionDirectory` | запрос | синхронно | ReactiveFeign | ReactiveFeign |
+| feed | plants, identity | публичные данные растения, профиль владельца | запрос | синхронно | Feign | Feign |
+| plants, tournaments | notifications | `PlantModerationDecided`, `PlantDied`, `InvitationCreated`, `TournamentStarted`, `EntryEliminated`, `TournamentFinished`, `NotificationRequested` | событие | асинхронно | отсутствовало | Kafka (`plant.moderation.v1`, `plant.lifecycle.v1`, `tournament.lifecycle.v1`, `notification.requests.v1`) → Inbox |
 
 ## Способ выполнения обязательных последствий (раздел 10.3)
 
@@ -118,8 +122,4 @@ in-process ACL-адаптеры вызывают `api`-фасады соседн
 - Транзакции «одна tx — один агрегат одного сервиса»: обязательные
   межсервисные последствия — идемпотентные команды (ADR-015).
 
-**Лаба №4 (план).** Outbox → Kafka → inbox: `plant.moderation.v1`,
-`plant.lifecycle.v1`, команды plants/media, проекция feed из топиков;
-anti-doping-service за портом `AbuseSignals`; лимиты — внешняя политика.
-Домен и application не меняются — меняется только доставка
-(`IntegrationEventPublisher` → Kafka-издатель, ADR-006/010).
+**Лаба №4 (текущее состояние).** Transactional Outbox → Kafka (3 брокера, `replication-factor=3`, `min.insync.replicas=2`) → Consumer Inbox (`UNIQUE(event_id)`) + DLT (`*-dlt`): топики `plant.moderation.v1`, `plant.lifecycle.v1`, `tournament.lifecycle.v1`, `media.claims.v1`, `notification.requests.v1`; добавлены `notification-service` и `file-service` (MinIO S3). Домен и application не меняются — заменены только адаптеры доставки (`OutboxIntegrationEventPublisher`, `KafkaOutboxPlantModerationGateway`, `KafkaOutboxPlantLifecycle`, `RemoteFileServiceStorage`). Вне текущего объёма остаётся только `anti-doping-service` (за портом `AbuseSignals`).
