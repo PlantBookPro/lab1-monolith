@@ -33,7 +33,7 @@ gateway и 7 сервисов. Gateway: http://localhost:8080.
 | API (gateway) | http://localhost:8080/api/v1/** |
 | Eureka | http://localhost:8761 |
 | Config Server | http://localhost:8888 |
-| Swagger UI через gateway | `http://localhost:8080/<service>/swagger-ui/index.html` |
+| Swagger UI (gateway, выбор сервиса) | http://localhost:8080/swagger-ui/index.html (или `/swagger-ui.html`, также доступно по `/<service>/swagger-ui/index.html`) |
 | Actuator health | http://localhost:8080/actuator/health (gateway), аналогично на портах сервисов |
 
 Порты сервисов: identity 8081, media 8082, plants 8083, moderation 8084,

@@ -23,7 +23,18 @@ class GatewayRoutesTest {
     private static final String[] SERVICES = {"identity-service", "media-service",
         "plants-service", "moderation-service", "geo-service", "tournaments-service", "feed-service"};
     private static final DisposableServer UPSTREAM = HttpServer.create().port(0)
-        .handle((request, response) -> response.sendString(Mono.just(request.uri())))
+        .handle((request, response) -> {
+            String forwardedPrefix = request.requestHeaders().get("X-Forwarded-Prefix");
+            String host = request.requestHeaders().get("Host");
+            String body = request.uri();
+            if ("/v3/api-docs".equals(request.uri()) && host != null) {
+                body += "|Host=" + host;
+            }
+            if (forwardedPrefix != null) {
+                body += "|X-Forwarded-Prefix=" + forwardedPrefix;
+            }
+            return response.sendString(Mono.just(body));
+        })
         .bindNow();
 
     @DynamicPropertySource
@@ -74,6 +85,41 @@ class GatewayRoutesTest {
             .expectStatus().isOk().expectBody(String.class).isEqualTo("/swagger-ui/index.html");
         client.get().uri("/identity-service/v3/api-docs/swagger-config").exchange()
             .expectStatus().isOk().expectBody(String.class).isEqualTo("/v3/api-docs/swagger-config");
+        client.get().uri("/identity-service/v3/api-docs").header("Host", "localhost:8080").exchange()
+            .expectStatus().isOk().expectBody(String.class).isEqualTo("/v3/api-docs|Host=localhost:8080");
+    }
+
+    @Test
+    void aggregatedSwaggerUiExposesServiceSelector() {
+        client.get().uri("/v3/api-docs/swagger-config").exchange()
+            .expectStatus().isOk()
+            .expectBody()
+            .jsonPath("$['urls.primaryName']").isEqualTo("identity-service")
+            .jsonPath("$.urls.length()").isEqualTo(7)
+            .jsonPath("$.urls[?(@.name=='identity-service')].url").isEqualTo("/identity-service/v3/api-docs")
+            .jsonPath("$.urls[?(@.name=='media-service')].url").isEqualTo("/media-service/v3/api-docs")
+            .jsonPath("$.urls[?(@.name=='plants-service')].url").isEqualTo("/plants-service/v3/api-docs")
+            .jsonPath("$.urls[?(@.name=='tournaments-service')].url").isEqualTo("/tournaments-service/v3/api-docs")
+            .jsonPath("$.urls[?(@.name=='feed-service')].url").isEqualTo("/feed-service/v3/api-docs")
+            .jsonPath("$.urls[?(@.name=='moderation-service')].url").isEqualTo("/moderation-service/v3/api-docs")
+            .jsonPath("$.urls[?(@.name=='geo-service')].url").isEqualTo("/geo-service/v3/api-docs");
+
+        client.get().uri("/swagger-ui.html").exchange()
+            .expectStatus().is3xxRedirection();
+        client.get().uri("/swagger-ui/index.html").exchange()
+            .expectStatus().isOk();
+        client.get().uri("/webjars/swagger-ui/index.html").exchange()
+            .expectStatus().isOk();
+        client.get().uri("/swagger-ui/swagger-initializer.js").exchange()
+            .expectStatus().isOk()
+            .expectBody(String.class)
+            .value(body -> org.assertj.core.api.Assertions.assertThat(body)
+                .contains("/v3/api-docs/swagger-config"));
+        client.get().uri("/webjars/swagger-ui/swagger-initializer.js").exchange()
+            .expectStatus().isOk()
+            .expectBody(String.class)
+            .value(body -> org.assertj.core.api.Assertions.assertThat(body)
+                .contains("/v3/api-docs/swagger-config"));
     }
 
     @Test
