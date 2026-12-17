@@ -1,7 +1,10 @@
 package com.plantarena.notifications.config;
 
+import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.security.SecurityRequirement;
+import io.swagger.v3.oas.models.security.SecurityScheme;
 import java.time.Clock;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -34,8 +37,17 @@ public class NotificationServiceConfig {
 
     @Bean
     public OpenAPI notificationOpenApi() {
-        return new OpenAPI().info(new Info()
-            .title("Plant Arena Notification Service API").version("1")
-            .description("Уведомления пользователей на основе событий Kafka (модерация, приглашения, турниры, гибель растений)"));
+        String securityScheme = "bearerAuth";
+        return new OpenAPI()
+            .info(new Info()
+                .title("Plant Arena Notification Service API").version("1")
+                .description("Уведомления пользователей на основе событий Kafka (модерация, приглашения, турниры, гибель растений)"))
+            .addSecurityItem(new SecurityRequirement().addList(securityScheme))
+            .components(new Components().addSecuritySchemes(securityScheme,
+                new SecurityScheme()
+                    .name(securityScheme)
+                    .type(SecurityScheme.Type.HTTP)
+                    .scheme("bearer")
+                    .bearerFormat("JWT")));
     }
 }
